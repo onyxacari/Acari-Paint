@@ -6,7 +6,7 @@ A paint studio and shared pixel wall that lives inside a fake Windows 98 desktop
 
 ![Yellow and blue oil paint mixing into green](docs/mixing.gif)
 
-The copy at that link has the studio, the games and a Plaza of your own. Rooms and the shared Plaza need a server.
+Everything works at that link, rooms and the shared Plaza included. If nobody has been there for a while, those two can take a minute to wake up.
 
 ![The desktop, with Solitaire, a picture puzzle and the Idea Machine open](docs/desktop.png)
 
@@ -71,6 +71,13 @@ fly apps create your-app-name
 fly volumes create data --size 1 --region iad
 fly deploy --ha=false
 ```
+
+On a host that wipes its files on every restart, such as Render's free plan, keep everything in Postgres instead. Use `npm install --include=dev && npm run build` to build and `npm start` to run, and set:
+
+- `DATABASE_URL`: the address of a Postgres database
+- `SESSION_SECRET` and `ADMIN_KEY`: two long random strings
+- `TRUST_PROXY=1`, and on Render `CLIENT_IP_HEADER=cf-connecting-ip`
+- `ALLOWED_ORIGINS`: your GitHub Pages site, if you have one
 
 Any host that runs a Docker image and keeps a disk at `/data` will do. If it puts a proxy in front, set `TRUST_PROXY=1`, and `CLIENT_IP_HEADER` if it has its own header for the visitor's address.
 
