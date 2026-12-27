@@ -45,7 +45,7 @@ if (env.REDIS_URL) {
 
 const app = await startApp({
   port: Number(env.PORT ?? 3000), secret: sessionSecret(), log: new LogWriter(store), hot, redis, sub, instance, cooldownMs, adminKey,
-  dist: 'dist', trustProxy: env.TRUST_PROXY === '1', origins: env.ALLOWED_ORIGINS?.split(',').map(s => s.trim()),
+  dist: 'dist', trustProxy: env.TRUST_PROXY === '1', ipHeader: env.CLIENT_IP_HEADER?.toLowerCase() || undefined, socketsPerIp: Number(env.SOCKETS_PER_IP || 60), origins: env.ALLOWED_ORIGINS?.split(',').map(s => s.trim()).filter(Boolean),
 })
 console.log(`Acari Paint is open at http://localhost:${app.port}  (${env.DATABASE_URL ? 'Postgres' : 'SQLite'} log, ${env.REDIS_URL ? 'Redis' : 'in-memory'} plaza)`)
 console.log(adminKey ? `Plaza moderation: /plaza/moderate, key in ${env.ADMIN_KEY ? 'ADMIN_KEY' : join(dataDir, 'admin-key')}` : 'Plaza moderation is off. Set ADMIN_KEY to turn it on.')

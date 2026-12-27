@@ -34,7 +34,9 @@ export class Plaza {
   private log: LogWriter
   private cooldownMs: number
   private painted: (who: string, x: number, y: number, was: number, now: number) => void
-  constructor(hot: HotStore, log: LogWriter, cooldownMs: number, painted: Plaza['painted'] = () => {}) { this.painted = painted; this.hot = hot; this.log = log; this.cooldownMs = cooldownMs }
+  /** How long someone is still stopped from painting, in ms. */
+  private barred: (p: Peer) => number
+  constructor(hot: HotStore, log: LogWriter, cooldownMs: number, painted: Plaza['painted'] = () => {}, barred: Plaza['barred'] = () => 0) { this.painted = painted; this.barred = barred; this.hot = hot; this.log = log; this.cooldownMs = cooldownMs }
 
   async start() {
     const store = this.log.store
@@ -111,7 +113,8 @@ export class Plaza {
   async handlePixel(peer: Peer, r: Reader) {
     const x = r.u16(), y = r.u16(), color = r.u8()
     if (x >= PLAZA_SIZE || y >= PLAZA_SIZE || color >= PALETTE.length) throw new RangeError('bad pixel')
-    const offset = y * PLAZA_SIZE + x
+    const offset = y * PLAZA_SIZE + x, stopped = this.barred(peer)
+    if (stopped) return peer.send(new Writer().u8(S.PLACED).u8(3).u32(Math.min(4294967295, stopped)).u16(x).u16(y).u8(this.data[offset]).done())
     const was = this.data[offset], res = await this.hot.place(peer.uid, peer.ip, offset, color)
     if (res.ok) {
       this.record(res.seq, peer.actor, x, y, color)

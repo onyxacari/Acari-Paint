@@ -16,6 +16,7 @@ import type { Peer } from './peer.ts'
 import { Plaza } from './plaza.ts'
 import { drawingReplay, plazaSegment } from './replay.ts'
 import { Rollback, type Scope } from './rollback.ts'
+import { Bans } from './bans.ts'
 import { Feedback } from './feedback.ts'
 import { Groups } from './groups.ts'
 import { Daily } from './daily.ts'
@@ -40,6 +41,10 @@ export interface AppOptions {
   dist?: string
   /** Trust X-Forwarded-For and X-Forwarded-Proto. Only for servers behind your own proxy. */
   trustProxy?: boolean
+  /** The header your proxy puts the visitor's address in, when that isn't the end of X-Forwarded-For. */
+  ipHeader?: string
+  /** Connections one address may hold open at a time. */
+  socketsPerIp?: number
   /** Extra origins allowed to open sockets, beyond the page's own host. */
   origins?: string[]
 }
@@ -51,6 +56,14 @@ const TYPES: Record<string, string> = {
 const MAX_BUFFERED = 8 << 20
 /** Frames for one client are held this long and leave in a single socket write, which is the main cost under load. */
 const FLUSH_MS = 33
+/** One address per household: phones and laptops change the end of an IPv6 address at will, but not the first half. */
+export function placeOf(ip: string) {
+  const v4 = /^(?:::ffff:)?(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)
+  if (v4) return v4[1]
+  if (!ip.includes(':')) return ip
+  const [a, b] = ip.toLowerCase().split('%')[0].split('::'), head = a ? a.split(':') : [], tail = b ? b.split(':') : []
+  return [...head, ...(b === undefined ? [] : Array<string>(Math.max(0, 8 - head.length - tail.length)).fill('0')), ...tail].slice(0, 4).map(p => p.replace(/^0+(?=.)/, '')).join(':')
+}
 const hash = (s: string) => createHash('sha256').update(s).digest('base64url').slice(0, 16)
 
 /** Allows `burst` at once, refilling at `rate` per second. */
@@ -72,7 +85,9 @@ class Bucket {
 export async function startApp(o: AppOptions) {
   const groups = new Groups(o.log, o.groupsMs)
   await groups.catchUp()
-  const plaza = new Plaza(o.hot, o.log, o.cooldownMs, (...a) => groups.painted(...a))
+  const bans = new Bans(o.log, o.secret)
+  await bans.catchUp()
+  const plaza = new Plaza(o.hot, o.log, o.cooldownMs, (...a) => groups.painted(...a), p => bans.left(p.actor, p.ip))
   await plaza.start()
   const rollback = new Rollback(o.log, plaza)
   const feedback = new Feedback(o.log)
@@ -80,17 +95,22 @@ export async function startApp(o: AppOptions) {
   const rooms = new Rooms(o.log, o.redis ?? null, o.sub ?? null, o.instance)
   const dist = o.dist && existsSync(join(o.dist, 'index.html')) ? resolve(o.dist) : null
 
-  // Guessing codes and mass-creating rooms are the only things worth throttling by address.
-  const byIp = new Map<string, Bucket>()
+  // Guessing codes, mass-creating rooms and anything else that writes. Reading has a looser limit of its own.
+  const byIp = new Map<string, Bucket>(), reads = new Map<string, Bucket>(), sockets = new Map<string, number>()
+  const readable = (ip: string) => {
+    let b = reads.get(ip)
+    if (!b) reads.set(ip, b = new Bucket(20, 400))
+    return b.take()
+  }
   const allowed = (ip: string) => {
     let b = byIp.get(ip)
     if (!b) byIp.set(ip, b = new Bucket(1, 40))
     return b.take()
   }
-  const sweep = setInterval(() => { for (const [k, b] of byIp) if (b.full) byIp.delete(k) }, 60000)
+  const sweep = setInterval(() => { for (const m of [byIp, reads]) for (const [k, b] of m) if (b.full) m.delete(k) }, 60000)
 
   const ipOf = (req: IncomingMessage) =>
-    (o.trustProxy && String(req.headers['x-forwarded-for'] ?? '').split(',').pop()!.trim()) || req.socket.remoteAddress || '?'
+    placeOf((o.trustProxy && String(req.headers[o.ipHeader ?? 'x-forwarded-for'] ?? '').split(',').pop()!.trim()) || req.socket.remoteAddress || '?')
 
   const sign = (id: string) => createHmac('sha256', o.secret).update(id).digest('base64url')
   /**
@@ -116,9 +136,11 @@ export async function startApp(o: AppOptions) {
 
   /** Reads a request's text, or null if it's longer than allowed. */
   async function body(req: IncomingMessage, max: number) {
-    let text = ''
-    for await (const part of req) { text += part; if (text.length > max) return null }
-    return text
+    // Joined before reading as text, so a letter split between two parts stays whole.
+    const parts: Buffer[] = []
+    let n = 0
+    for await (const part of req) { n += part.length; if (n > max) return null; parts.push(part) }
+    return Buffer.concat(parts).toString()
   }
   async function moderate(req: IncomingMessage, res: ServerResponse, action: string) {
     if (!o.adminKey) return json(res, 404, { error: 'off' })
@@ -134,7 +156,13 @@ export async function startApp(o: AppOptions) {
     const bad = () => json(res, 400, { error: 'bad request' })
 
     if (action === 'check') return json(res, 200, { ok: true })
-    if (action === 'list') return json(res, 200, { past: await rollback.list(), notes: await feedback.list(), groups: (await groups.list('')).groups, daily: await daily.check() })
+    if (action === 'list') return json(res, 200, { past: await rollback.list(), notes: await feedback.list(), groups: (await groups.list('')).groups, daily: await daily.check(), bans: await bans.list() })
+    if (action === 'ban') {
+      if (typeof b.painter !== 'string' || !/^[\w-]{16}$/.test(b.painter) || !Number.isFinite(b.ms) || (b.ms as number) < 0) return bad()
+      await bans.add(b.painter, b.ms as number, b.near === true)
+      return json(res, 200, { ok: true })
+    }
+    if (action === 'lift') return typeof b.id === 'string' && await bans.lift(b.id) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'not found' })
     if (action === 'daily') return typeof b.id === 'string' && await daily.decide(Number(b.day), b.id, b.fine === true) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'not found' })
     if (action === 'picture') {
       const pic = typeof b.id === 'string' && Number.isInteger(b.day) && await daily.picture(null, b.day as number, b.id)
@@ -189,6 +217,7 @@ export async function startApp(o: AppOptions) {
 
   async function api(req: IncomingMessage, res: ServerResponse, path: string) {
     if (path === '/api/health') return json(res, 200, { ok: true })
+    if (req.method === 'GET' && !readable(ipOf(req))) return json(res, 429, { error: 'slow down' })
     if (path === '/api/plaza/here') return json(res, 200, { here: plaza.here })
     if (path === '/api/address') return json(res, 200, { origin: lanOrigin(req) })
     if (req.method === 'POST' && path === '/api/session') {
@@ -211,6 +240,7 @@ export async function startApp(o: AppOptions) {
       const who = owner(req)
       if (!who) return json(res, 403, { why: 'Reload the page and try again.' })
       if (!allowed(ipOf(req))) return json(res, 429, { why: 'Slow down a little, then try again.' })
+      if (bans.left(who, ipOf(req))) return json(res, 403, { why: 'A moderator has stopped you from using the Plaza for now.' })
       const text = await body(req, 1000)
       let b: Record<string, unknown>
       try { b = Object(JSON.parse(text ?? '')) } catch { return json(res, 400, { why: 'That didn’t make sense.' }) }
@@ -221,6 +251,7 @@ export async function startApp(o: AppOptions) {
       const who = owner(req)
       if (!who) return json(res, 403, { why: 'Reload the page and try again.' })
       if (!allowed(ipOf(req))) return json(res, 429, { why: 'Slow down a little, then try again.' })
+      if (bans.left(who, ipOf(req))) return json(res, 403, { why: 'A moderator has stopped you from posting for now.' })
       const text = await body(req, 600000)
       if (text === null) return json(res, 413, { why: 'That picture is too big for the wall.' })
       let b: Record<string, unknown>
@@ -312,11 +343,14 @@ export async function startApp(o: AppOptions) {
     // A page from disk must bring its own pass; see session().
     if (fromFile(req)) ok &&= !session(req).fresh
     else if (origin) try { ok &&= new URL(origin).host === req.headers.host } catch { ok = false }
-    if (!ok || !allowed(ipOf(req))) return void socket.end('HTTP/1.1 403 Forbidden\r\n\r\n')
+    const ip = ipOf(req), many = sockets.get(ip) ?? 0
+    if (!ok || many >= (o.socketsPerIp ?? 60) || !allowed(ip)) return void socket.end('HTTP/1.1 403 Forbidden\r\n\r\n')
+    sockets.set(ip, many + 1)
+    socket.once('close', () => { const n = sockets.get(ip)! - 1; if (n) sockets.set(ip, n); else sockets.delete(ip) })
     const s = session(req)
     const add = (h: string[]) => { if (s.cookie) h.push(`Set-Cookie: ${s.cookie}`) }
     wss.once('headers', add)
-    wss.handleUpgrade(req, socket, head, ws => connect(ws, socket, s.id, ipOf(req)))
+    wss.handleUpgrade(req, socket, head, ws => connect(ws, socket, s.id, ip))
     wss.off('headers', add)
   })
 
@@ -395,7 +429,7 @@ export async function startApp(o: AppOptions) {
     port: (http.address() as AddressInfo).port,
     plaza,
     async close() {
-      clearInterval(sweep); clearInterval(beat); plaza.stop(); await groups.stop()
+      clearInterval(sweep); clearInterval(beat); plaza.stop(); bans.stop(); await groups.stop()
       await rooms.close()
       for (const ws of wss.clients) ws.close(1012)
       clearInterval(flush)

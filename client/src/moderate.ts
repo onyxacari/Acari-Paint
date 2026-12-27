@@ -20,6 +20,8 @@ interface Preview { count: number; upto: number; cells: [number, number][] }
 const TIMES: [string, number][] = [['10 min', 600e3], ['1 hour', 3600e3], ['1 day', 864e5], ['1 week', 6048e5], ['All', Infinity]]
 const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 const pixels = (n: number) => count(n, 'pixel')
+interface Ban { id: string; painter: string; ts: number; until: number; near: boolean }
+const TERMS: [string, number][] = [['1 day', 864e5], ['1 week', 6048e5], ['For good', 0]]
 interface Note { ts: number; text: string; page: string; browser: string; size: string; shot: string }
 const size = (b: Box) => `${b.x1 - b.x0 + 1}x${b.y1 - b.y0 + 1}`
 
@@ -123,6 +125,7 @@ export function moderate(): View {
     const body = h('div', { class: 'stack' }), history = h('ul', { class: 'past' }), notes = h('ul', { class: 'past' })
     const crews = h('ul', { class: 'past' }), teams = h('section', { hidden: true }, h('h2', null, 'Groups'), crews)
     const hung = h('ul', { class: 'past' }), wall = h('section', { hidden: true }, h('h2', null, 'Daily wall'), hung)
+    const stopped = h('ul', { class: 'past' }), barred = h('section', { hidden: true }, h('h2', null, 'Stopped from painting'), stopped)
     const mail = h('section', { hidden: true }, h('h2', null, 'Problems people reported'), notes)
     function reset() { found = null; spot = ''; box = null; preview = null; paint() }
     const scope = () => ({ ...(mode === 'painter' ? { painter: found!.painter } : { box }), since: Math.max(0, Date.now() - TIMES[span][1]) })
@@ -136,7 +139,9 @@ export function moderate(): View {
       if (!gone) paint()
     }
     const look = () => work(async () => { asked = scope(); preview = await ask<Preview>('preview', asked) }, 'The preview did not load. Try again.')
-    let asked: object = {}
+    let asked: object = {}, term = 0, near = true
+    const ban = () => work(async () => { await ask('ban', { painter: found!.painter, ms: TERMS[term][1], near }); toast('They can’t paint any more. What they already painted is still up.'); await refresh() }, 'That didn’t go through. Try again.')
+    const lift = (id: string) => work(async () => { await ask('lift', { id }); toast('They can paint again.'); await refresh() }, 'That didn’t go through. Try again.')
     const apply = () => work(async () => {
       const r = await ask<{ changed: number }>('rollback', { ...asked, upto: preview!.upto })
       toast(`Rolled back ${pixels(r.changed)}.`)
@@ -156,7 +161,10 @@ export function moderate(): View {
     const showPic = (c: Checked, into: HTMLElement) => { if (into.childElementCount) return; void ask<{ pic: string }>('picture', { day: c.day, id: c.id }).then(r => { fill(into, h('img', { src: r.pic, alt: `${c.prompt}, by ${c.name}` })) }, () => { into.textContent = 'That picture is gone.' }) }
     const hungRow = (c: Checked) => { const pic = h('div'); return h('li', null, h('details', { open: c.reports > 0, ontoggle: () => showPic(c, pic) }, h('summary', null, c.name, h('small', { class: 'muted' }, `${c.prompt} · ${ago(c.ts)}${c.reports ? ` · ${count(c.reports, 'report')}${c.hidden ? ', hidden' : ''}` : ''}`)), pic, h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn danger', onclick: () => judge(c, false) }, 'Take Down'), c.reports > 0 && h('button', { type: 'button', class: 'btn', onclick: () => judge(c, true) }, 'It’s Fine')))) }
     async function refresh() {
-      const r = await ask<{ past: Past[]; notes: Note[]; groups: GroupInfo[]; daily: Checked[] }>('list')
+      const r = await ask<{ past: Past[]; notes: Note[]; groups: GroupInfo[]; daily: Checked[]; bans: Ban[] }>('list')
+      const until = (b: Ban) => b.until ? `until ${when.format(b.until)}` : 'for good'
+      fill(stopped, r.bans.map(b => h('li', null, h('span', null, `Painter ${b.painter.slice(0, 6)}`, h('small', { class: 'muted' }, `${until(b)}${b.near ? ', and their connection' : ''}`)), h('button', { type: 'button', class: 'btn', onclick: () => lift(b.id) }, 'Let Back In'))))
+      barred.hidden = !r.bans.length
       past = r.past
       fill(hung, r.daily.map(hungRow))
       wall.hidden = !r.daily.length
@@ -183,13 +191,17 @@ export function moderate(): View {
         preview && h('p', { 'aria-live': 'polite' }, !preview.count ? 'Nothing would change.' : [h('b', null, `${pixels(preview.count)} would change.`), ' The canvas shows how it would look.', preview.count > preview.cells.length && ` Only the first ${preview.cells.length.toLocaleString()} are drawn.`]),
         preview?.count
           ? h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn danger', disabled: busy, onclick: apply }, busy ? 'Working' : `Roll back ${pixels(preview.count)}`), h('button', { type: 'button', class: 'btn', disabled: busy, onclick: () => { preview = null; paint() } }, 'Cancel'))
-          : h('button', { type: 'button', class: 'btn main', disabled: !ready || busy, onclick: look }, busy ? 'Working' : 'Preview'))
+          : h('button', { type: 'button', class: 'btn main', disabled: !ready || busy, onclick: look }, busy ? 'Working' : 'Preview'),
+        mode === 'painter' && found && [choice('Stop them painting', TERMS.map(t => t[0]), term, i => { term = i; paint() }),
+          h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: near, onchange: (e: Event) => { near = (e.target as HTMLInputElement).checked } }), 'Block their internet connection too'),
+          near && h('small', { class: 'muted' }, 'Anyone sharing that connection is stopped as well.'),
+          h('button', { type: 'button', class: 'btn danger', disabled: busy, onclick: ban }, 'Stop Them')])
       fill(history, past.map(p => h('li', null, h('span', null, h('b', null, pixels(p.changed)), p.box ? ` in ${size(p.box)}` : ' by one painter', h('small', { class: 'muted', title: when.format(p.ts) }, ago(p.ts))),
         p.undone ? h('span', { class: 'muted' }, 'Undone') : h('button', { type: 'button', class: 'btn', disabled: busy, onclick: () => undo(p.id) }, 'Undo'))))
       recent.hidden = !past.length
     }
     const recent = h('section', null, h('h2', null, 'Past rollbacks'), history)
-    place.show(win({ title: 'Moderate the Plaza', cls: 'full staff', pic: 'globe', big: true, menu: menubar('File', 'Colors', 'Help'), close: () => go('/plaza') }, h('aside', { class: 'stack' }, body, recent, wall, teams, mail), tray(board)))
+    place.show(win({ title: 'Moderate the Plaza', cls: 'full staff', pic: 'globe', big: true, menu: menubar('File', 'Colors', 'Help'), close: () => go('/plaza') }, h('aside', { class: 'stack' }, body, recent, barred, wall, teams, mail), tray(board)))
     paint()
     void refresh().then(paint, () => {})
     return () => { conn.close(); board.destroy() }

@@ -17,6 +17,7 @@ import { colorBox } from './pen.ts'
 import { FILE, type View, go } from './router.ts'
 import { tray } from './tray.ts'
 
+const lifted = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 export function plaza(solo = false): View {
   let grid: Uint8Array = new Uint8Array(PLAZA_SIZE * PLAZA_SIZE)
   const name = solo ? 'My Plaza' : 'The Plaza'
@@ -127,6 +128,7 @@ export function plaza(solo = false): View {
       until = Date.now() + wait
       if (result === 1) total = wait
       else if (result === 0) { set(x, y, c); cue('no') }
+      else if (result === 3) { set(x, y, c); cue('no'); until = 0; toast(`A moderator has stopped you from painting here${wait > 2e9 ? '' : ` until ${lifted.format(Date.now() + wait)}`}.`) }
       if (result === 2 && owed) {
         // Reconnected with a pixel still in hand: send it once the wait allows.
         const o = owed
