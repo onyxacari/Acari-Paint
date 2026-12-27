@@ -43,7 +43,7 @@ export function run(s: Spring, paint: (x: number) => void, near = 0.001, done?: 
 }
 
 // ---- Sound and touch, always together, so a cue feels like one event
-export type Cue = 'tap' | 'tool' | 'place' | 'undo' | 'redo' | 'join' | 'turn' | 'correct' | 'close' | 'win' | 'lock' | 'no'
+export type Cue = 'tap' | 'tool' | 'place' | 'undo' | 'redo' | 'join' | 'turn' | 'correct' | 'close' | 'win' | 'lock' | 'no' | 'open' | 'shut' | 'grow' | 'shrink' | 'oops' | 'tick'
 /** Notes are [frequency, glides to, starts at, lasts], in Hz and seconds. The buzz pattern is on, off, on, in ms. */
 const CUES: Record<Cue, { notes: [number, number, number, number][]; wave?: OscillatorType; gain: number; thud?: number; buzz: number[] }> = {
   tap: { notes: [[1500, 900, 0, 0.022]], gain: 0.025, buzz: [6] },
@@ -59,6 +59,13 @@ const CUES: Record<Cue, { notes: [number, number, number, number][]; wave?: Osci
   win: { notes: [[392, 392, 0, 0.14], [523, 523, 0.12, 0.14], [659, 659, 0.24, 0.14], [1047, 1047, 0.36, 0.5]], wave: 'triangle', gain: 0.1, buzz: [20, 50, 20, 50, 20, 50, 80] },
   lock: { notes: [[900, 500, 0, 0.03], [420, 260, 0.05, 0.06]], gain: 0.07, thud: 0.06, buzz: [14, 30, 22] },
   no: { notes: [[190, 150, 0, 0.12]], gain: 0.08, buzz: [30, 40, 30] },
+  // The desktop's own noises: a window's paper sliding, a chord for trouble, and the last seconds of a clock.
+  open: { notes: [[330, 660, 0, 0.07], [990, 990, 0.05, 0.06]], wave: 'triangle', gain: 0.04, thud: 0.03, buzz: [6] },
+  shut: { notes: [[660, 330, 0, 0.08]], wave: 'triangle', gain: 0.04, thud: 0.045, buzz: [6] },
+  grow: { notes: [[260, 780, 0, 0.1]], wave: 'triangle', gain: 0.035, thud: 0.02, buzz: [6] },
+  shrink: { notes: [[780, 260, 0, 0.1]], wave: 'triangle', gain: 0.035, thud: 0.02, buzz: [6] },
+  oops: { notes: [[523, 523, 0, 0.55], [622, 622, 0, 0.55], [880, 880, 0, 0.5], [131, 131, 0, 0.3]], wave: 'triangle', gain: 0.05, thud: 0.03, buzz: [30, 40, 30] },
+  tick: { notes: [[1320, 1180, 0, 0.03]], gain: 0.06, thud: 0.03, buzz: [8] },
 }
 export const senses = {
   get sound() { return store.get('sound') !== 'off' },
@@ -115,7 +122,15 @@ export function cue(name: Cue) {
 
 // ---- Optional noises: typing, and spray cans
 const option = (key: string, start: boolean) => ({ get: () => (store.get(key) ?? (start ? 'on' : 'off')) === 'on', set: (on: boolean) => store.set(key, on ? 'on' : 'off') })
-export const typing = option('keyclicks', false), hissing = option('hiss', true)
+export const typing = option('keyclicks', false), hissing = option('hiss', true), desktopSounds = option('windowsounds', true)
+let chimed = 0
+/** A desktop noise, if they're on. Several windows moving at once make one. */
+export function chime(name: Cue) {
+  const now = performance.now()
+  if (!desktopSounds.get() || now - chimed < 60) return
+  chimed = now
+  cue(name)
+}
 let air: AudioBuffer | null = null
 function blow(ctx: AudioContext) {
   if (!air) { air = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = air.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 }

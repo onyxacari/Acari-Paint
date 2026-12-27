@@ -327,6 +327,9 @@ export class Board {
     const r = this.el.getBoundingClientRect()
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
+  /** Whether a pen has been used here, and whether it's down now. */
+  private pen = false
+  private stylus = false
   private hand = { x: 0, y: 0, t: 0, p: 0.65 }
   /** How hard the pen is down. A mouse can't say, so a quick stroke counts as a light one. */
   private press(e: PointerEvent) {
@@ -339,6 +342,12 @@ export class Board {
   private onDown = (e: PointerEvent) => {
     if (this.tool === 'off') return
     e.preventDefault()
+    if (e.pointerType === 'pen') {
+      // The palm often lands first. Whatever it began is taken back, and it stays out of the way.
+      if (!this.stylus && this.gesture === 'draw') this.hooks.cancel?.()
+      if (this.pointers.size) { this.pointers.clear(); this.gesture = null }
+      this.pen = this.stylus = true
+    } else if (e.pointerType === 'touch' && this.stylus) return
     this.el.focus({ preventScroll: true })
     // Synthetic and already-released pointers can't be captured; drawing works without it.
     try { this.el.setPointerCapture(e.pointerId) } catch { /* fine */ }
@@ -358,10 +367,13 @@ export class Board {
     if (e.button === 1 || this.space || this.tool !== 'draw') this.el.classList.add('grab')
     if (grip && !e.button) { this.gesture = 'size'; this.grip = grip }
     else if (e.button === 1 || this.space || (e.button && this.tool !== 'draw')) this.gesture = 'pan'
+    // Once there's a pen, fingers move the page and the pen draws.
+    else if (this.tool === 'draw' && this.pen && e.pointerType === 'touch') this.gesture = 'pan'
     else if (this.tool === 'draw') { this.gesture = 'draw'; this.hooks.start?.(...this.toWorld(p.x, p.y), e.button === 2, this.press(e), e.pointerType === 'pen') }
     else this.gesture = 'tap'
   }
   private onMove = (e: PointerEvent) => {
+    if (this.stylus && e.pointerType === 'touch') return
     const p = this.local(e)
     held.shift = e.shiftKey
     const was = this.pointers.get(e.pointerId), edge = was ? (this.gesture === 'size' ? this.grip : null) : this.gripAt(p.x, p.y)
@@ -400,6 +412,7 @@ export class Board {
     }
   }
   private onUp = (e: PointerEvent) => {
+    if (e.pointerType === 'pen') this.stylus = false
     if (!this.pointers.delete(e.pointerId)) return
     if (this.gesture === 'draw') this.hooks.end?.()
     else if (this.gesture === 'size') { if (!this.moved) this.reset() }

@@ -62,9 +62,9 @@ export function home(): View {
     for (const [r, p] of [[0, 0], [1, 0], [1, 1], [2, 1]]) { size(r, p); if (room() === 'mid' || high(rooms) + high(plaza) <= g.clientHeight - (wide ? 76 * u : need)) break }
     // A phone too short for all three keeps the gallery whole and puts the window that was used longest ago on the taskbar.
     const tight = () => g.clientHeight > 0 && free(works.el) && (room() === 'mid' ? Math.max(high(rooms), high(plaza)) : high(rooms) + high(plaza)) > g.clientHeight - need
-    if (room() === 'slim' && free(rooms) && free(plaza) && tight()) return away(rooms.classList.contains('active') ? plaza : rooms, 'min')
+    if (room() === 'slim' && free(rooms) && free(plaza) && tight()) return away(rooms.classList.contains('active') ? plaza : rooms, 'min', true)
     // Opening one by hand is always allowed, so a single window is only put away as the page opens.
-    if (!settled && !wide && free(rooms) && tight() && !want) return away(rooms, 'min')
+    if (!settled && !wide && free(rooms) && tight() && !want) return away(rooms, 'min', true)
     g.style.setProperty('--need', `${need}px`)
     for (const w of [rooms, plaza]) if (w.dataset.pinned && !w.matches('.min, .gone')) for (let i = 0; i < 3; i++) { w.dataset.fit = String(i); const b = w.querySelector<HTMLElement>(':scope > .in')!; if (b.scrollHeight <= b.clientHeight + 1) break }
     g.style.setProperty('--roof', `${high(rooms)}px`)

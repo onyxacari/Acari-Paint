@@ -35,7 +35,7 @@ export class Stage {
   private active = -1
   private pinch: { d: number; a: number; x: number; y: number; cam: Stage['cam'] } | null = null
   private tap = { n: 0, t: 0, far: false }
-  private drag: { x: number; y: number; cx: number; cy: number } | null = null
+  private drag: { id: number; x: number; y: number; cx: number; cy: number } | null = null
   private last = { p: 0.6, x: 0, y: 0, t: 0 }
   /** Once a pen has been used, fingers only move the canvas. */
   pen = false
@@ -130,8 +130,14 @@ export class Stage {
   private down = (e: PointerEvent) => {
     this.chase = null
     this.el.focus({ preventScroll: true })
-    if (e.pointerType === 'pen') this.pen = true
+    if (e.pointerType === 'pen') {
+      this.pen = true
+      // The palm often lands first. Whatever it began is taken back, and it stays out of the way.
+      if (this.active >= 0) { this.hands.cancel(); this.active = -1 }
+      this.fingers.clear(); this.pinch = this.drag = null; this.tap.far = true
+    }
     if (e.pointerType === 'touch') {
+      if (this.pen && this.active >= 0) return
       this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       if (this.fingers.size === 1) this.tap = { n: 1, t: e.timeStamp, far: false }
       this.tap.n = Math.max(this.tap.n, this.fingers.size)
@@ -143,7 +149,7 @@ export class Stage {
       if (this.fingers.size > 1) return
     }
     this.el.setPointerCapture(e.pointerId)
-    if (this.pan || e.button === 1 || (e.pointerType === 'touch' && this.pen)) { this.drag = { x: e.clientX, y: e.clientY, cx: this.cam.x, cy: this.cam.y }; this.el.classList.add('grab'); return }
+    if (this.pan || e.button === 1 || (e.pointerType === 'touch' && this.pen)) { this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: this.cam.x, cy: this.cam.y }; this.el.classList.add('grab'); return }
     if (this.active >= 0) return
     if (this.hands.down(this.spot(e)) !== false) this.active = e.pointerId
   }
@@ -168,7 +174,7 @@ export class Stage {
       this.touched = true
       return this.draw()
     }
-    if (this.drag) {
+    if (this.drag && e.pointerId === this.drag.id) {
       const o = this.local({ clientX: this.drag.x, clientY: this.drag.y }), n = this.local(e), a = this.toDoc(o.x, o.y), b = this.toDoc(n.x, n.y)
       this.cam.x = this.drag.cx + a.x - b.x; this.cam.y = this.drag.cy + a.y - b.y
       this.touched = true
@@ -185,8 +191,7 @@ export class Stage {
       if (this.pinch && this.fingers.size < 2) this.pinch = null
       if (!this.fingers.size && this.tap.n > 1 && !this.tap.far && e.timeStamp - this.tap.t < 350) this.hands.taps(this.tap.n)
     }
-    this.drag = null
-    this.el.classList.remove('grab')
+    if (this.drag?.id === e.pointerId) { this.drag = null; this.el.classList.remove('grab') }
     if (this.active === e.pointerId) { this.active = -1; if (e.type === 'pointercancel') this.hands.cancel(); else this.hands.up(this.spot(e)) }
   }
   private wheel = (e: WheelEvent) => {

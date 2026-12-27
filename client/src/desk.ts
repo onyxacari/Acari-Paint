@@ -1,6 +1,6 @@
 import { type Child, ctl, fill, h, store } from './dom.ts'
 import { type Slot, cascade, inside, snapped, tiles } from './layout.ts'
-import { calm, senses } from './feel.ts'
+import { calm, chime, senses } from './feel.ts'
 import { type Item as Line, dropMenu, startMenu } from './menubar.ts'
 import { apps } from './apps.ts'
 import { field } from './icons.ts'
@@ -64,17 +64,19 @@ function edgeAt(e: PointerEvent) {
   return e.clientY <= 2 ? 'top' : ''
 }
 function movable(el: HTMLElement, handle: HTMLElement, grow: () => void) {
-  let from: { x: number; y: number; l: number; t: number; held: boolean } | null = null, zone = '', box: HTMLElement | null = null
+  let from: { id: number; x: number; y: number; l: number; t: number; held: boolean } | null = null, zone = '', box: HTMLElement | null = null
   handle.addEventListener('pointerdown', e => {
     if (e.button || room() === 'slim' || (e.target as Element).closest('button')) return
-    from = { x: e.clientX, y: e.clientY, l: 0, t: 0, held: false }
+    if (from) return
+    from = { id: e.pointerId, x: e.clientX, y: e.clientY, l: 0, t: 0, held: false }
     handle.setPointerCapture(e.pointerId)
   })
   handle.addEventListener('pointermove', e => {
-    if (!from) return
+    // A second finger, or a palm, has no say in where the window goes.
+    if (!from || e.pointerId !== from.id) return
     const d = el.parentElement!
     if (!from.held) {
-      if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 4) return
+      if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < (e.pointerType === 'touch' ? 8 : 4)) return
       from.held = true
       // Dragging a maximized or snapped window by its bar shrinks it back under the pointer.
       const was = el.getBoundingClientRect(), share = (from.x - was.x) / was.width, small = before.get(el)
@@ -102,7 +104,7 @@ function movable(el: HTMLElement, handle: HTMLElement, grow: () => void) {
     if (at !== zone) { zone = at; box?.remove(); box = at ? d.appendChild(h('i', { class: `snap ${at}`, 'aria-hidden': 'true' })) : null }
   })
   const end = (e: Event) => {
-    if (!from) return
+    if (!from || (e as PointerEvent).pointerId !== from.id) return
     const moved = from.held
     from = null
     box?.remove(); box = null
@@ -120,11 +122,11 @@ function movable(el: HTMLElement, handle: HTMLElement, grow: () => void) {
 }
 /** Every edge and corner of the frame can be dragged, and the corner has a grip to say so. */
 function sizable(el: HTMLElement, grip: HTMLElement) {
-  let from: { x: number; y: number; l: number; t: number; w: number; h: number; dx: number; dy: number } | null = null
+  let from: { id: number; x: number; y: number; l: number; t: number; w: number; h: number; dx: number; dy: number } | null = null
   const edge = (e: PointerEvent): [number, number] => {
     if (e.target === grip) return [1, 1]
     if (e.target !== el) return [0, 0]
-    const b = el.getBoundingClientRect(), m = 14 * u, near = (v: number, a: number, z: number) => v - a < 5 * u ? -1 : z - v < 5 * u ? 1 : 0
+    const b = el.getBoundingClientRect(), touch = e.pointerType === 'touch', m = (touch ? 26 : 14) * u, near = (v: number, a: number, z: number) => v - a < 5 * u ? -1 : z - v < 5 * u ? 1 : 0
     let dx = near(e.clientX, b.left, b.right), dy = near(e.clientY, b.top, b.bottom)
     if (dy && !dx) dx = e.clientX - b.left < m ? -1 : b.right - e.clientX < m ? 1 : 0
     if (dx && !dy) dy = e.clientY - b.top < m ? -1 : b.bottom - e.clientY < m ? 1 : 0
@@ -132,6 +134,7 @@ function sizable(el: HTMLElement, grip: HTMLElement) {
   }
   el.addEventListener('pointermove', e => {
     if (!from) { const [x, y] = loose(el) ? edge(e) : [0, 0]; el.dataset.edge = !x && !y ? '' : !y ? 'ew' : !x ? 'ns' : x === y ? 'nwse' : 'nesw'; return }
+    if (e.pointerId !== from.id) return
     const min = { w: 180 * u, h: el.classList.contains('shelf') ? Math.min(el.parentElement!.clientHeight, 290 * u) : 90 * u }, by = (v: number) => Math.round(v / u) * u
     let w = Math.max(min.w, from.w + by(e.clientX - from.x) * from.dx), t = Math.max(min.h, from.h + by(e.clientY - from.y) * from.dy)
     if (windows.grid && !e.altKey) {
@@ -145,14 +148,14 @@ function sizable(el: HTMLElement, grip: HTMLElement) {
     if (from.dy) { el.style.height = `${t}px`; if (from.dy < 0) el.style.top = `${Math.max(0, from.t + from.h - t)}px` }
   })
   el.addEventListener('pointerdown', e => {
-    const [dx, dy] = e.button || !loose(el) ? [0, 0] : edge(e)
+    const [dx, dy] = e.button || from || !loose(el) ? [0, 0] : edge(e)
     if (!dx && !dy) return
     e.preventDefault()
     pin(el)
-    from = { x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, dx, dy }
+    from = { id: e.pointerId, x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, dx, dy }
     el.setPointerCapture(e.pointerId)
   })
-  for (const t of ['pointerup', 'pointercancel'] as const) el.addEventListener(t, () => { if (from) { from = null; before.delete(el); delete el.dataset.zone; delete el.dataset.tiled; keepIn(el); remember(el) } })
+  for (const t of ['pointerup', 'pointercancel'] as const) el.addEventListener(t, e => { if (e.pointerId === from?.id) { from = null; before.delete(el); delete el.dataset.zone; delete el.dataset.tiled; keepIn(el); remember(el) } })
 }
 
 export interface Win { title: string; cls: string; pic: keyof typeof ART; menu?: HTMLElement; status?: HTMLElement; /** Fills the desktop to begin with. */ big?: boolean; /** A dialog: no minimize, maximize or sizing. */ fixed?: boolean; close?: () => void; /** Its address, which keeps a button on the taskbar while you're elsewhere. */ app?: string }
@@ -160,7 +163,7 @@ export interface Win { title: string; cls: string; pic: keyof typeof ART; menu?:
 export function win({ title, cls, pic, menu, status, big, fixed, close, app }: Win, ...kids: Child[]) {
   const max = h('span', { class: 'swap' }), grip = h('i', { class: 'grip', 'aria-hidden': 'true' })
   const paintMax = () => { const on = el.classList.contains('big'); fill(max, ctl(on ? 'restore' : 'max', on ? 'Restore' : 'Maximize', grow)) }
-  const grow = () => { if (el.dataset.mini) return; el.classList.toggle('big'); paintMax(); front(el) }
+  const grow = () => { if (el.dataset.mini) return; chime(el.classList.toggle('big') ? 'grow' : 'shrink'); paintMax(); front(el) }
   const b = bar([art(pic), h('span', { class: 'name' }, title)], !fixed && ctl('min', 'Minimize', () => away(el, 'min')), !fixed && max, ctl('close', 'Close', () => { if (app && !app.startsWith('/#')) apps.drop(app); if (close) close(); else away(el, 'gone') }))
   const el: HTMLElement = h('section', { class: `win ${cls}${big ? ' big' : ''}`, 'aria-label': title, 'data-art': pic, 'data-app': app, 'data-snaps': fixed ? undefined : 'yes' }, b, menu, h('div', { class: 'in' }, ...kids), status, !fixed && grip)
   if (status) status.classList.add('gripped')
@@ -177,6 +180,7 @@ const changed = (el: Element) => el.dispatchEvent(new Event('window'))
 export function front(el: HTMLElement) {
   if (el.classList.contains('active')) return
   for (const w of el.parentElement?.querySelectorAll('.win.active') ?? []) { w.classList.remove('active'); changed(w) }
+  if (el.matches('.min, .gone')) chime(el.classList.contains('min') ? 'grow' : 'open')
   el.classList.remove('min', 'gone')
   el.classList.add('active')
   // The little programs float over whatever you're doing.
@@ -188,7 +192,9 @@ function sysMenu(w: HTMLElement): Line[] {
   const put = w.classList.contains('min'), big = w.classList.contains('big'), press = (c: string) => () => w.querySelector<HTMLElement>(`:scope > .bar .ctl${c}`)?.click(), fixed = !w.dataset.snaps && !w.dataset.mini
   return [{ name: 'Restore', off: !put && !big, run: () => { if (put) front(w); else press('.restore')() } }, { name: 'Minimize', off: put || fixed, run: press('.min') }, { name: 'Maximize', off: big || fixed || !!w.dataset.mini || room() === 'slim', run: () => { front(w); press('.max')() } }, null, { name: 'Close', bold: true, run: press('.close') }]
 }
-export function away(el: HTMLElement, how: 'min' | 'gone') {
+/** `quiet` is for when the desktop does it by itself. */
+export function away(el: HTMLElement, how: 'min' | 'gone', quiet = false) {
+  if (!quiet) chime(how === 'min' ? 'shrink' : 'shut')
   el.classList.remove('active')
   el.classList.add(how)
   changed(el)
@@ -319,6 +325,7 @@ export function mini(id: string, make: () => HTMLElement) {
   // What's typed here isn't meant for the canvas behind.
   w.addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation() })
   minis.set(id, w)
+  chime('open')
   stage.add(w)
   // Beside the others while there's room, then overlapping by a title bar.
   const rest = [...minis.values()].filter(o => o !== w && !o.classList.contains('min')), edge = Math.min(d.clientWidth - 12 * u, ...rest.map(o => o.offsetLeft - 6 * u)), fits = edge - w.offsetWidth >= 4 * u
@@ -326,7 +333,7 @@ export function mini(id: string, make: () => HTMLElement) {
 }
 /** After a little program changes size: back inside the desktop. */
 export function refit(w: HTMLElement) { const d = w.parentElement; if (d && w.dataset.pinned) { w.style.left = `${Math.max(0, Math.min(w.offsetLeft, d.clientWidth - w.offsetWidth - 4 * u))}px`; w.style.top = `${Math.max(0, Math.min(w.offsetTop, d.clientHeight - w.offsetHeight - 4 * u))}px` } }
-export function closeMini(id: string) { const w = minis.get(id); minis.delete(id); if (w) stage?.remove(w) }
+export function closeMini(id: string) { const w = minis.get(id); minis.delete(id); if (w) chime('shut'); if (w) stage?.remove(w) }
 
 /** After the desktop changes size: tiles are laid again, halves stay halves, and the rest are kept inside. */
 function settle(w: HTMLElement, d: HTMLElement) {

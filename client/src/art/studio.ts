@@ -1,4 +1,4 @@
-import { download, fill, h, modal, store, toast } from '../dom.ts'
+import { count as counted, download, fill, h, modal, store, toast } from '../dom.ts'
 import { desktop, win } from '../desk.ts'
 import { cue, hiss } from '../feel.ts'
 import { hold as shapePointer } from '../pointers.ts'
@@ -24,6 +24,7 @@ import { type Line, anchors, cut, distance, drawn, lineAt, lineId, lineable, mov
 import { floater } from './float.ts'
 import { references } from './refs.ts'
 import { sign } from './icons.ts'
+import { zip } from './zip.ts'
 import { type Grip, act, brushOf, brushShelf, check, dial, paints, pickOne } from './library.ts'
 import { type Stamp, canvasOf, fitted, stampShelf } from '../stamps.ts'
 import { type Art, type GuideKind, shelf } from './shelf.ts'
@@ -966,9 +967,21 @@ function open(desk: ReturnType<typeof desktop>, art: Art, first: Doc) {
   const file = (ext: string) => `${art.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'untitled'}.${ext}`
   /** The finished picture, without onion skins. */
   function finished() { settle(); const l = doc.look; doc.look = null; const px = doc.flat(); doc.look = l; return px }
-  function saveAs(kind: 'png' | 'jpg') {
+  /** Without the paper, so whatever isn't painted is see-through. */
+  function unpapered() { const was = doc.paperOn; doc.paperOn = false; try { return finished() } finally { doc.paperOn = was } }
+  async function saveLayers() {
+    settle()
+    say('Saving the layers...')
+    const wide = String(doc.layers.length).length, files: [string, Uint8Array][] = []
+    try {
+      for (const [i, l] of doc.layers.entries()) files.push([`${String(i + 1).padStart(wide, '0')} ${l.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Layer'}.png`, await encode(doc.read(l), doc.w, doc.h)])
+      download(new Blob([zip(files)], { type: 'application/zip' }), file('zip'))
+      say(`Saved ${counted(doc.layers.length, 'layer')} as see-through PNG${doc.layers.length > 1 ? 's, numbered from the bottom' : ''}.`)
+    } catch { toast('That didn’t save. Try a smaller canvas.') }
+  }
+  function saveAs(kind: 'png' | 'jpg', clear = false) {
     const c = h('canvas', { width: doc.w, height: doc.h }), x = c.getContext('2d')!
-    x.putImageData(new ImageData(finished(), doc.w, doc.h), 0, 0)
+    x.putImageData(new ImageData(clear ? unpapered() : finished(), doc.w, doc.h), 0, 0)
     if (kind === 'jpg') { x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, doc.w, doc.h) }
     c.toBlob(b => b ? download(b, file(kind)) : toast('That didn’t save. Try a smaller canvas.'), kind === 'png' ? 'image/png' : 'image/jpeg', 0.94)
   }
@@ -1028,6 +1041,7 @@ function open(desk: ReturnType<typeof desktop>, art: Art, first: Doc) {
     { name: 'Rename Picture...', run: () => { const i = h('input', { type: 'text', value: art.name, maxlength: '60', 'aria-label': 'Picture name' }), d = modal('Rename picture', 'small', h('form', { class: 'stack', onsubmit: (e: Event) => { e.preventDefault(); art.name = i.value.trim() || 'Untitled'; name(); d.close(); void save() } }, i, h('div', { class: 'row ends' }, h('button', { type: 'submit', class: 'btn main' }, 'OK')))); i.select() } },
     { name: 'Add a Photo or File...', run: browse },
     { name: 'Save As PNG', keys: 'Ctrl+S', run: () => saveAs('png') }, { name: 'Save As JPEG', run: () => saveAs('jpg') },
+    { name: 'Save As PNG Without Paper', run: () => saveAs('png', true) }, { name: 'Save Each Layer As PNG', run: () => void saveLayers() },
     { name: 'Save to Desktop', run: () => { settle(); void save().then(() => { const had = pinArt(art.id); dispatchEvent(new Event('wp-art')); say(had ? 'Saved. Its icon is already on the desktop.' : 'Saved to the desktop.'); toast(had ? 'Saved. Its icon is already on the desktop.' : 'Saved to the desktop.') }) } },
     ...wallpaper(() => { const c = h('canvas', { width: doc.w, height: doc.h }); c.getContext('2d')!.putImageData(new ImageData(finished(), doc.w, doc.h), 0, 0); return c }),
     { name: 'Save As Photoshop File', run: () => { finished(); const l = doc.look; doc.look = null; download(new Blob([psd(doc)], { type: 'image/vnd.adobe.photoshop' }), file('psd')); doc.look = l } },

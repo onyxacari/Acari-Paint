@@ -2,7 +2,7 @@ import { Doc, newLayer } from '../../shared/art/doc.ts'
 import { type Art, freshArt, shelf } from './art/shelf.ts'
 import { closeMini, mini, refit, win } from './desk.ts'
 import { copy, count, fill, h, store, toast, working } from './dom.ts'
-import { cue } from './feel.ts'
+import { chime, cue } from './feel.ts'
 import { type BlotKind, PACES, REELS, SCHEMES, type Scheme, blot, palette, spin, wordsFrom } from './ideas.ts'
 import { type RGB, seenAs } from './play.ts'
 import { go } from './router.ts'
@@ -119,7 +119,9 @@ export function timer() {
         const now = performance.now(), gone = (now - last) / 1000
         last = now
         if (paused || !running) return
+        const was = Math.ceil(left)
         left -= gone
+        if (Math.ceil(left) < was && left > 0 && left <= 3) chime('tick')
         if (left <= 0) { drawn++; cue('turn'); next(1) } else show()
       }, 200)
     }

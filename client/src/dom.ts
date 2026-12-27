@@ -1,4 +1,4 @@
-import { flickable } from './feel.ts'
+import { chime, flickable } from './feel.ts'
 import { MARKS, SMALL, TOOLS } from './pix.ts'
 
 export type Child = Node | string | number | null | undefined | false | Child[]
@@ -58,11 +58,12 @@ export function modal(label: string, cls: string, ...kids: Child[]) {
   const d: HTMLDialogElement = h('dialog', { class: `modal ${cls}`, 'aria-label': label },
     h('header', { class: 'bar' }, h('span', { class: 't' }, label), ctl('close', 'Close', () => d.close())),
     h('div', { class: 'in' }, ...kids))
-  d.addEventListener('close', () => d.remove())
+  d.addEventListener('close', () => { d.remove(); chime('shut') })
   d.addEventListener('click', e => { if (e.target === d) d.close() })
   document.body.appendChild(d)
   flickable(d)
   d.showModal()
+  chime('open')
   return d
 }
 

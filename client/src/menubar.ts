@@ -49,6 +49,8 @@ export function dropMenu(at: HTMLElement | { x: number; y: number }, items: Item
   box.style.left = `${Math.max(2, Math.min(a.x, innerWidth - b.width - 2))}px`
   if (a.bottom + b.height > innerHeight && a.y > innerHeight / 2) box.style.bottom = `${innerHeight - a.y}px`
   else { box.style.top = `${a.bottom}px`; box.style.maxHeight = `${innerHeight - a.bottom - 4}px` }
+  // A long menu scrolls, and its scroll bar needs room of its own.
+  if (box.scrollHeight > box.clientHeight + 1) box.style.width = `${b.width + box.offsetWidth - box.clientWidth}px`
   from?.setAttribute('aria-expanded', 'true')
   const outside = (e: Event) => { if (!box.contains(e.target as Node) && !from?.contains(e.target as Node) && !sub?.box.contains(e.target as Node)) close() }
   const keys = (e: KeyboardEvent) => {

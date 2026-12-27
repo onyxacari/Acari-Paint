@@ -11,7 +11,7 @@ import { copy, count, download, fill, h, icon, iconButton, inflate, modal, store
 import { chatlog } from './chatlog.ts'
 import { bar, desktop, win } from './desk.ts'
 import { drip } from './drip.ts'
-import { cue, keepAwake } from './feel.ts'
+import { chime, cue, keepAwake } from './feel.ts'
 import { coach, learn } from './hints.ts'
 import { roomName } from './cabinet.ts'
 import { toDesktop, wallpaper } from './art/gallery.ts'
@@ -305,11 +305,14 @@ export function room(code: string, solo = false): View {
 
     let clock = 0, pictured = 0, stale = false
     studio.onchange = () => { stale = true }
+    let counted = 0
     function paintClock() {
       const t = wordbar.querySelector<HTMLElement>('.clock')
       if (!t || !deadline) return
-      const left = Math.max(0, deadline - performance.now())
-      t.textContent = String(Math.ceil(left / 1000))
+      const left = Math.max(0, deadline - performance.now()), secs = Math.ceil(left / 1000)
+      // The last five seconds can be heard, once each.
+      if (secs !== counted) { if (secs > 0 && secs <= 5 && secs < counted && (info?.phase === 'drawing' || info?.phase === 'sketch' || info?.phase === 'writing')) chime('tick'); counted = secs }
+      t.textContent = String(secs)
       t.classList.toggle('soon', left < 10000 && (info?.phase === 'drawing' || info?.phase === 'sketch' || info?.phase === 'writing'))
       t.style.setProperty('--p', String(left / (info?.total || 1)))
     }

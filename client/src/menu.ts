@@ -2,7 +2,7 @@ import { CODE_ALPHABET, normaliseCode, prettyCode } from '../../shared/constants
 import { download, fill, h, modal, store, toast, working } from './dom.ts'
 import { desktop, win } from './desk.ts'
 import { type Mood, drip } from './drip.ts'
-import { clack, cue, hissing, senses, typing } from './feel.ts'
+import { clack, cue, desktopSounds, hissing, senses, typing } from './feel.ts'
 import { pointers } from './pointers.ts'
 import { together } from './crowd.ts'
 import { pet } from './pet.ts'
@@ -104,6 +104,7 @@ export function openMenu() {
     toggle('Sounds', 'Clicks for tools and buttons, and chimes', senses.sound, on => { senses.sound = on; cue('correct') }),
     toggle('Tool pointers', 'The mouse takes the shape of the tool', pointers.on, on => { pointers.on = on }),
     toggle('Live pointers', 'See where others point, and let them see you', together.on, on => { together.on = on }),
+    toggle('Desktop sounds', 'Windows opening and closing, errors, and the last seconds of a clock', desktopSounds.get(), on => { desktopSounds.set(on); if (on) cue('open') }),
     toggle('Spray can hiss', 'While you hold an airbrush down', hissing.get(), on => { hissing.set(on) }),
     toggle('Keyboard clicks', 'A mechanical clack for every key', typing.get(), on => { typing.set(on); if (on) clack() }),
     toggle('Desktop pet', 'Drip walks along your windows', pet.on, on => { pet.on = on }),
@@ -193,6 +194,7 @@ function shaken(e: DeviceMotionEvent) {
 const MAKER = (import.meta.env.VITE_MAKER_EMAIL as string | undefined)?.trim()
 const JOKES = ['Hey!', 'That tickles.', 'I’m still wet, you know.', 'You’ve got a bit on your finger.', 'Okay, now it’s everywhere.', 'My mother was a primer.', 'You found me. That’s all there is. Go and draw something.']
 const NEWS: [string, string[]][] = [
+  ['Pens, sounds and saving', ['Rest your hand on the screen. Once you’ve used a pen, fingers only move the page.', 'Windows open, close and complain out loud. Settings has a switch.', 'Save a picture without its paper, or every layer as its own PNG.']],
   ['Ideas and games', ['Idea Machine: spin up something odd to draw, find shapes in a blot, or get a set of colors. Hold the parts you like.', 'Sketch Timer: draw from your own photos, from 30 seconds to 10 minutes each.', 'Solitaire, Snake, a puzzle cut from your own pictures, and Color Match, which trains your eye.']],
   ['A busier desktop', ['Windows 98 has its own wet paint wallpaper. For the flat one, right-click the desktop, choose Properties, and pick None.', 'Games, Drip Amp, Notepad and Help have icons.']],
   ['Daily prompt', ['One thing to draw each day, with a catch. Hand yours in and see everybody else’s.', 'Older walls stay up, and you can take your own picture down whenever you like.']],
