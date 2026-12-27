@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+dist
+download
+data
+docs
+test
+.env
+.env.*
+*.log

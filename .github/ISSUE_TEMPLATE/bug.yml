@@ -1,0 +1,16 @@
+name: Something's broken
+description: It crashed, looks wrong, or doesn't do what it should
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: And what you expected instead. A screenshot helps a lot. }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: How to make it happen again, placeholder: "1. Open a room\n2. Pick the Ink Wash brush\n3. ..." }
+  - type: input
+    attributes: { label: Browser and device, placeholder: "Firefox on Windows, Safari on an iPad with a Pencil..." }
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      label: Which copy
+      options: [The website, The downloaded HTML file, My own server]

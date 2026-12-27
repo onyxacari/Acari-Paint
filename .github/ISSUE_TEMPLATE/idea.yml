@@ -1,0 +1,9 @@
+name: Idea
+description: A brush, a game, a prompt, or anything else
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: What should it do }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Where have you seen something like it, description: Links and pictures welcome. }

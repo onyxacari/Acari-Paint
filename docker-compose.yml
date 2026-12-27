@@ -1,0 +1,19 @@
+# docker compose up -d
+# Everything is kept in one volume, in SQLite. For Postgres and Redis, add docker-compose.scale.yml as well.
+services:
+  paint:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      PLAZA_COOLDOWN_MS: ${PLAZA_COOLDOWN_MS:-5000}
+      ADMIN_KEY: ${ADMIN_KEY:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+    volumes:
+      - paint:/data
+volumes:
+  paint:

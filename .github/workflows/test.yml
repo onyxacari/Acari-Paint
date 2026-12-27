@@ -1,0 +1,48 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:file
+  # Rooms only work if every browser draws a stroke the same way, down to the pixel.
+  browsers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm install --no-save playwright@1
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run engines
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start it the way the README says
+        run: docker compose up -d --build --wait
+      - run: curl -fsS http://localhost:3000/api/health && curl -fsS http://localhost:3000/ | grep -q "Acari Paint"
+      - name: Again with Postgres and Redis
+        run: |
+          docker compose down
+          printf 'SESSION_SECRET=only-for-this-check\nADMIN_KEY=only-for-this-check\nDB_PASSWORD=check\n' > .env
+          docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d --wait
+          curl -fsS http://localhost:3000/api/health
+      - if: failure()
+        run: docker compose logs

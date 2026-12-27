@@ -1,0 +1,38 @@
+# docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d
+# Adds Postgres and Redis. Put these in .env first: SESSION_SECRET, DB_PASSWORD (letters and numbers), and ADMIN_KEY.
+services:
+  paint:
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?Put a long random SESSION_SECRET in .env}
+      ADMIN_KEY: ${ADMIN_KEY:?Put an ADMIN_KEY of at least 16 characters in .env}
+      DATABASE_URL: postgres://paint:${DB_PASSWORD:?Put a DB_PASSWORD in .env}@db:5432/paint
+      REDIS_URL: redis://redis:6379
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: paint
+      POSTGRES_DB: paint
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Put a DB_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paint"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+volumes:
+  db:
+  redis:

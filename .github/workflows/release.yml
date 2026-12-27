@@ -1,0 +1,27 @@
+# Pushing a tag such as v1.1.0 makes a release with the single-file copy attached.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:file
+        env:
+          VITE_SERVER: ${{ vars.VITE_SERVER }}
+      - name: Attach it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "Acari Paint ${TAG#v}" --generate-notes
+          gh release upload "$TAG" download/Acari-Paint.html --clobber
