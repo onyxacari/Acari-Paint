@@ -221,7 +221,7 @@ export function about(): HTMLElement {
   const topic = (name: string, ...kids: (Node | false | undefined)[]) => h('section', null, h('h2', null, name), ...kids)
   const desk = desktop('help')
   desk.show(win({ title: 'Acari Paint Help', cls: 'book', pic: 'book', menu: menubar('File', 'Colors', 'Help'), close: () => go('/') }, h('div', { class: 'essay' },
-    h('section', { class: 'hello' }, h('div', { class: 'row' }, face, h('div', null, h('h1', null, 'Acari Paint'), h('p', null, FILE ? 'A paint studio in a single file. Your own pictures work without the internet. Rooms, chat, games and the Plaza connect to a server, which you can choose under File, Server.' : 'A paint studio, and a place to draw with other people. Use a private room, play a game, or add pixels to the Plaza.'), line))),
+    h('section', { class: 'hello' }, h('div', { class: 'row' }, face, h('div', null, h('h1', null, 'Acari Paint'), h('p', null, FILE ? 'Your own pictures work without the internet. Rooms, chat, games and the Plaza connect to a server, which you can choose under File, Server.' : 'A paint studio, and a place to draw with other people. Use a private room, play a game, or add pixels to the Plaza.'), line))),
     topic('Privacy', h('ul', { class: 'plain' }, [
         'Pictures in your gallery never leave this device. This browser keeps them, so clearing its site data deletes them. To keep one for good, use File, Save As.',
         ...(FILE ? [

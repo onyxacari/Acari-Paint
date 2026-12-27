@@ -50,3 +50,19 @@ test('pages from disk are refused without a pass, and a cookie does not count', 
     assert.equal(plain.status, 403, 'websites use the cookie, which scripts can’t read')
   } finally { await a.close() }
 })
+
+test('a website on the list can use the server like a page from disk; others are turned away', async () => {
+  const a = await app({ origins: ['https://paint.example'] })
+  try {
+    const at = `http://localhost:${a.port}`, site = { origin: 'https://paint.example' }
+    const made = await fetch(`${at}/api/session`, { method: 'POST', headers: site })
+    assert.equal(made.headers.get('access-control-allow-origin'), 'https://paint.example')
+    const { token } = await made.json() as { token: string }
+    const other = await fetch(`${at}/api/health`, { headers: { origin: 'https://elsewhere.example' } })
+    assert.equal(other.headers.get('access-control-allow-origin'), null)
+    const opens = (origin: string, pass: string[]) => new Promise<boolean>(ok => { const w = new WebSocket(`ws://localhost:${a.port}/ws`, pass, { origin }); w.on('open', () => { w.close(); ok(true) }); w.on('error', () => ok(false)) })
+    assert.equal(await opens('https://paint.example', [`wp.${token}`]), true)
+    assert.equal(await opens('https://paint.example', []), false, 'no pass')
+    assert.equal(await opens('https://elsewhere.example', [`wp.${token}`]), false, 'not on the list')
+  } finally { await a.close() }
+})

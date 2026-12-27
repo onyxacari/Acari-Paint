@@ -4,7 +4,7 @@ import { normaliseCode } from '../../shared/constants.ts'
 import { FILE, type View, go, here } from './router.ts'
 import { applyTheme, paper } from './theme.ts'
 import { h, toast } from './dom.ts'
-import { api, unreachable } from './link.ts'
+import { api, server, unreachable } from './link.ts'
 import { desktop, win } from './desk.ts'
 import { tips } from './tip.ts'
 import { clicks } from './feel.ts'
@@ -62,6 +62,8 @@ function route(): View {
 }
 let at = ''
 function show() {
+  // With no server there's no shared Plaza, so open the one that's always here.
+  if (here() === '/plaza' && !server()) { history.replaceState(null, '', '#/plaza/mine'); toast('This Plaza is just yours. The shared one needs a server.') }
   if (at === here()) return
   at = here()
   document.querySelectorAll('dialog').forEach(d => d.close())

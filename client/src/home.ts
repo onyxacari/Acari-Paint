@@ -2,7 +2,7 @@ import { customSize, gallery, importArt } from './art/gallery.ts'
 import { apps, seenHome } from './apps.ts'
 import { away, desktop, front, square, win } from './desk.ts'
 import { h, toast, working } from './dom.ts'
-import { api, linked, serverBox, serverName, unreachable } from './link.ts'
+import { api, linked, server, serverBox, serverName, unreachable } from './link.ts'
 import { type Command, joinForm } from './menu.ts'
 import { FILE, type View, go } from './router.ts'
 import { room, u } from './unit.ts'
@@ -18,7 +18,7 @@ export function home(): View {
 
   const works = gallery()
   const said = h('span', { class: 'say' })
-  const saySo = () => { said.textContent = linked === null ? `Looking for ${serverName()}...` : linked ? `Connected to ${serverName()}` : `No answer from ${serverName()}` }
+  const saySo = () => { said.textContent = !server() ? 'Needs a server' : linked === null ? `Looking for ${serverName()}...` : linked ? `Connected to ${serverName()}` : `No answer from ${serverName()}` }
   saySo()
   const rooms = win({ title: 'Private Rooms', cls: 'rooms', pic: 'phones', app: '/#rooms', status: FILE ? h('div', { class: 'statusbar' }, said, h('button', { type: 'button', class: 'btn', onclick: serverBox }, 'Server...')) : undefined },
     h('div', { class: 'pitch' }, h('h2', null, 'Bring friends. Make a mess.'), h('p', null, 'One canvas, one link, up to 16 of you. No sign-up. Games when you run out of ideas.')),

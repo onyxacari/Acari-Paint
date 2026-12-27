@@ -96,9 +96,10 @@ export async function startApp(o: AppOptions) {
   /**
    * Pages opened from disk (the single-file copy) have the origin "null" and no cookies. They send the same signed id
    * themselves, in a header or as the socket's protocol. Sandboxed frames on other sites are "null" too, so a cookie
-   * is never accepted from one.
+   * is never accepted from one. Websites listed in `origins` that carry the single-file copy work the same way.
    */
-  const fromFile = (req: IncomingMessage) => req.headers.origin === 'null'
+  const guest = (origin?: string) => !!origin && !!o.origins?.includes(origin)
+  const fromFile = (req: IncomingMessage) => req.headers.origin === 'null' || (guest(req.headers.origin) && new URL(req.headers.origin!).host !== req.headers.host)
   function session(req: IncomingMessage): { id: string; fresh?: boolean; cookie?: string } {
     const file = fromFile(req)
     const raw = file ? /^(?:wp\.)?([\w-]+)\.([\w-]+)$/.exec(String(req.headers['x-wp-session'] || req.headers['sec-websocket-protocol'] || ''))
@@ -270,7 +271,8 @@ export async function startApp(o: AppOptions) {
     res.setHeader('referrer-policy', 'same-origin')
     if (path.startsWith('/api/')) {
       if (fromFile(req)) {
-        res.setHeader('access-control-allow-origin', 'null')
+        res.setHeader('access-control-allow-origin', req.headers.origin!)
+        res.setHeader('vary', 'origin')
         if (req.method === 'OPTIONS') {
           res.setHeader('access-control-allow-private-network', 'true')
           return void res.writeHead(204, { 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, authorization, x-wp-session', 'access-control-max-age': '600' }).end()
@@ -308,8 +310,8 @@ export async function startApp(o: AppOptions) {
     const origin = req.headers.origin
     let ok = req.url === '/ws'
     // A page from disk must bring its own pass; see session().
-    if (origin === 'null') ok &&= !session(req).fresh
-    else if (origin) try { ok &&= new URL(origin).host === req.headers.host || !!o.origins?.includes(origin) } catch { ok = false }
+    if (fromFile(req)) ok &&= !session(req).fresh
+    else if (origin) try { ok &&= new URL(origin).host === req.headers.host } catch { ok = false }
     if (!ok || !allowed(ipOf(req))) return void socket.end('HTTP/1.1 403 Forbidden\r\n\r\n')
     const s = session(req)
     const add = (h: string[]) => { if (s.cookie) h.push(`Set-Cookie: ${s.cookie}`) }

@@ -2,6 +2,8 @@
 
 A paint studio and shared pixel wall that lives inside a fake Windows 98 desktop. Draw on your own, open a room with friends, or leave a pixel on the wall. No accounts.
 
+**[Try it in your browser](https://onyxacari.github.io/Acari-Paint/)**. That copy has the studio, the games and a Plaza of your own. Rooms and the shared Plaza need a server.
+
 ![The desktop, with Solitaire, a picture puzzle and the Idea Machine open](docs/desktop.png)
 
 ## What's in it
@@ -41,6 +43,8 @@ Download `Acari-Paint.html` from [Releases](https://github.com/onyxacari/Acari-P
 ## Hosting it
 
 It runs as it is, saving to SQLite in `data/`. For more than one server, use Postgres and Redis. The settings are in `.env.example`.
+
+The GitHub Pages copy is built by `.github/workflows/pages.yml`. To connect it to a server, set `VITE_SERVER` to the server's https address when building, and add the site to `ALLOWED_ORIGINS` on the server.
 
 The Plaza is moderated at `/plaza/moderate`. The key is made on first start and kept in `data/admin-key`. Treat it like a password, and only use it over https.
 

@@ -6,7 +6,7 @@ import { apps } from './apps.ts'
 import { field } from './icons.ts'
 import { calendar, volume } from './pops.ts'
 import { ART, BIG } from './pix.ts'
-import { checkLink, linked, serverName } from './link.ts'
+import { checkLink, linked, server, serverName } from './link.ts'
 import { FILE, go, here } from './router.ts'
 import { isDark, lookMenu, onTheme, setDark } from './theme.ts'
 import { room, u } from './unit.ts'
@@ -259,7 +259,7 @@ function tray() {
     sound.setAttribute('aria-label', sound.title)
     const on = FILE ? !!linked : navigator.onLine
     wire.innerHTML = ART[on ? 'online' : 'offline']
-    wire.title = !FILE ? on ? 'Connected' : 'Offline' : on ? `Connected to ${serverName()}` : `No answer from ${serverName()}`
+    wire.title = !FILE ? on ? 'Connected' : 'Offline' : !server() ? 'Not connected to a server' : on ? `Connected to ${serverName()}` : `No answer from ${serverName()}`
     wire.setAttribute('aria-label', wire.title)
   }
   const lamp = (cls: string, run: (b: HTMLElement) => void) => { const b: HTMLButtonElement = h('button', { type: 'button', class: `lamp ${cls}`, onclick: () => run(b) }); return b }

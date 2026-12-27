@@ -19,14 +19,18 @@ export function tidyServer(text: string): string | null {
     return /^https?:$/.test(u.protocol) && u.host ? u.origin : null
   } catch { return null }
 }
-const HOME = tidyServer((import.meta.env.VITE_SERVER as string | undefined) ?? '') ?? 'http://localhost:3000'
-export const server = () => FILE ? tidyServer(store.get('server') ?? '') ?? HOME : location.origin
-export const serverName = () => new URL(server()).host
+const HOME = tidyServer((import.meta.env.VITE_SERVER as string | undefined) ?? '')
+/** The single file put on a website. It mustn't go looking for a server on the visitor's own computer. */
+export const HOSTED = FILE && location.protocol.startsWith('http')
+/** Empty when there's no server to talk to: a hosted copy nobody has pointed at one. */
+export const server = () => FILE ? tidyServer(store.get('server') ?? '') ?? HOME ?? (HOSTED ? '' : 'http://localhost:3000') : location.origin
+export const serverName = () => server() ? new URL(server()).host : 'a server'
 
 // Pages opened from disk get no cookies, so this copy carries the same signed number itself, one for each server.
 let pass: Promise<string> | null = null
 const token = () => pass ??= (async () => {
   const at = server(), key = `pass:${at}`
+  if (!at) throw new Error('no server')
   const r = await fetch(`${at}/api/session`, { method: 'POST', headers: { 'x-wp-session': store.get(key) ?? '' }, signal: AbortSignal.timeout(8000) })
   if (!r.ok) throw new Error(String(r.status))
   const t = (await r.json() as { token: string }).token
@@ -60,7 +64,7 @@ export let linked: boolean | null = null
 export async function checkLink() {
   if (!FILE) return
   const at = server()
-  const ok = await fetch(`${at}/api/health`, { signal: AbortSignal.timeout(4000) }).then(r => r.ok, () => false)
+  const ok = !!at && await fetch(`${at}/api/health`, { signal: AbortSignal.timeout(4000) }).then(r => r.ok, () => false)
   if (at !== server() || ok === linked) return
   linked = ok
   dispatchEvent(new Event('wp-link'))
@@ -93,4 +97,4 @@ export function serverBox() {
   input.select()
 }
 export const serverCommand: Command[] = FILE ? [{ name: 'Server...', run: serverBox }] : []
-export const unreachable = () => `Can’t reach the server at ${serverName()}. Start it, or choose another under File, Server.`
+export const unreachable = () => !server() ? 'That needs a server, and this website doesn’t have one yet. Paint, the games and My Own Plaza work without it.' : `Can’t reach the server at ${serverName()}. Start it, or choose another under File, Server.`
