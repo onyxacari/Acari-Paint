@@ -30,7 +30,10 @@ const adminKey = env.ADMIN_KEY || (env.REDIS_URL ? undefined : keep('admin-key',
 let store: EventStore
 if (env.DATABASE_URL) {
   const { default: pg } = await import('pg')
-  store = await PgStore.open(new pg.Pool({ connectionString: env.DATABASE_URL }))
+  const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 5, connectionTimeoutMillis: 15000 })
+  // Hosted databases hang up on idle connections. The pool opens a new one when it's next needed.
+  pool.on('error', e => console.error('Database connection dropped:', e.message))
+  store = await PgStore.open(pool)
 } else store = new SqliteStore(dataDir)
 
 let hot: HotStore = new MemoryHot(limits)

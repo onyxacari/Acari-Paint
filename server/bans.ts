@@ -17,10 +17,11 @@ export class Bans {
   private known = new Map<string, string>()
   private at = 0
   private timer: NodeJS.Timeout
-  constructor(log: LogWriter, secret: string, everyMs = 5000) {
+  /** `alone` is for a single server, which has nobody else's news to read. */
+  constructor(log: LogWriter, secret: string, everyMs = 5000, alone = false) {
     this.log = log
     this.secret = secret
-    this.timer = setInterval(() => void this.catchUp().catch(e => console.error('Bans:', e.message)), everyMs)
+    this.timer = setInterval(() => { if (!alone || this.owing().length) void this.catchUp().catch(e => console.error('Bans:', e.message)) }, everyMs)
   }
   stop() { clearInterval(this.timer) }
   private scramble(ip: string) { return createHmac('sha256', this.secret).update(`place:${ip}`).digest('base64url').slice(0, 16) }
@@ -36,8 +37,10 @@ export class Bans {
       else { const b = this.all.get(n.id); if (b) b.place ??= n.place }
     }
     // The moderator may be on another server than the painter. Whichever server knows the address fills it in.
-    for (const b of this.live()) { const place = b.near && !b.place && this.known.get(b.painter); if (place) { b.place = place; await this.append({ do: 'place', id: b.id, place }) } }
+    for (const b of this.owing()) { b.place = this.known.get(b.painter)!; await this.append({ do: 'place', id: b.id, place: b.place }) }
   }
+  /** Bans still missing an address this server knows. */
+  private owing() { return this.live().filter(b => b.near && !b.place && this.known.has(b.painter)) }
   private live() { const now = Date.now(); return [...this.all.values()].filter(b => !b.until || b.until > now) }
   /** The store ignores a sequence number that is taken, so check ours went in. */
   private async append(x: Entry) {

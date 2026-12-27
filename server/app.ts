@@ -83,9 +83,9 @@ class Bucket {
 }
 
 export async function startApp(o: AppOptions) {
-  const groups = new Groups(o.log, o.groupsMs)
+  const groups = new Groups(o.log, o.groupsMs, !o.redis)
   await groups.catchUp()
-  const bans = new Bans(o.log, o.secret)
+  const bans = new Bans(o.log, o.secret, undefined, !o.redis)
   await bans.catchUp()
   const plaza = new Plaza(o.hot, o.log, o.cooldownMs, (...a) => groups.painted(...a), p => bans.left(p.actor, p.ip))
   await plaza.start()

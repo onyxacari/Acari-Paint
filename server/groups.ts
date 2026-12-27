@@ -29,9 +29,10 @@ export class Groups {
   /** Outsiders' pixels waiting to be written down as one alert. */
   private due = new Map<string, Alert & { group: string }>()
   private timer: NodeJS.Timeout
-  constructor(log: LogWriter, settle = SETTLE) {
+  /** `alone` is for a single server, which has nobody else's news to read. */
+  constructor(log: LogWriter, settle = SETTLE, alone = false) {
     this.log = log
-    this.timer = setInterval(() => void this.catchUp().then(() => this.flush()).catch(e => console.error('Groups:', e.message)), settle)
+    this.timer = setInterval(() => void (alone ? Promise.resolve() : this.catchUp()).then(() => this.flush()).catch(e => console.error('Groups:', e.message)), settle)
   }
   async stop() { clearInterval(this.timer); await this.flush().catch(() => {}) }
 
