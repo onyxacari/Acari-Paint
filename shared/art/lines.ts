@@ -1,4 +1,5 @@
 import type { Brush } from './brushes.ts'
+import { hypot } from './exact.ts'
 import { type Box, Doc, type Layer, type RGB, T, type Tile, joined, keyOf, newLayer } from './doc.ts'
 import { Stroke, type Turn } from './stroke.ts'
 
@@ -88,7 +89,7 @@ export function distance(l: Line, x: number, y: number) {
     // Back through the mirror, so the place found is on the line itself.
     const k = a * d - b * c, X = ((x - e) * d - (y - f) * c) / k, Y = ((y - f) * a - (x - e) * b) / k, p = l.pts
     for (let i = 0; i < p.length; i += 3) {
-      const j = Math.min(p.length - 3, i + 3), dx = p[j] - p[i], dy = p[j + 1] - p[i + 1], n = dx * dx + dy * dy, t = n ? Math.max(0, Math.min(1, ((X - p[i]) * dx + (Y - p[i + 1]) * dy) / n)) : 0, q = Math.hypot(X - p[i] - dx * t, Y - p[i + 1] - dy * t)
+      const j = Math.min(p.length - 3, i + 3), dx = p[j] - p[i], dy = p[j + 1] - p[i + 1], n = dx * dx + dy * dy, t = n ? Math.max(0, Math.min(1, ((X - p[i]) * dx + (Y - p[i + 1]) * dy) / n)) : 0, q = hypot(X - p[i] - dx * t, Y - p[i + 1] - dy * t)
       if (q < best) { best = q; at = i / 3 + t }
     }
   }
@@ -106,9 +107,9 @@ export function anchors(l: Line, slack: number): number[] {
   while (stack.length) {
     const [a, b] = stack.pop()!
     if (b - a < 2) continue
-    const dx = p[b * 3] - p[a * 3], dy = p[b * 3 + 1] - p[a * 3 + 1], long = Math.hypot(dx, dy)
+    const dx = p[b * 3] - p[a * 3], dy = p[b * 3 + 1] - p[a * 3 + 1], long = hypot(dx, dy)
     let far = -1, at = a
-    for (let i = a + 1; i < b; i++) { const X = p[i * 3] - p[a * 3], Y = p[i * 3 + 1] - p[a * 3 + 1], d = long < 1 ? Math.hypot(X, Y) : Math.abs(X * dy - Y * dx) / long; if (d > far) { far = d; at = i } }
+    for (let i = a + 1; i < b; i++) { const X = p[i * 3] - p[a * 3], Y = p[i * 3 + 1] - p[a * 3 + 1], d = long < 1 ? hypot(X, Y) : Math.abs(X * dy - Y * dx) / long; if (d > far) { far = d; at = i } }
     if (far > slack) { keep.add(at); stack.push([a, at], [at, b]) }
   }
   const out = [...keep].sort((a, b) => a - b)
@@ -119,7 +120,7 @@ export function anchors(l: Line, slack: number): number[] {
 /** Pulls one anchor, easing off towards the anchors either side of it. */
 export function pulled(l: Line, all: number[], i: number, dx: number, dy: number): Line {
   const pts = [...l.pts], c = all[i], lo = all[i - 1] ?? c, hi = all[i + 1] ?? c, along = [0]
-  for (let k = 1; k < pts.length / 3; k++) along.push(along[k - 1] + Math.hypot(pts[k * 3] - pts[k * 3 - 3], pts[k * 3 + 1] - pts[k * 3 - 2]))
+  for (let k = 1; k < pts.length / 3; k++) along.push(along[k - 1] + hypot(pts[k * 3] - pts[k * 3 - 3], pts[k * 3 + 1] - pts[k * 3 - 2]))
   for (let k = lo; k <= hi; k++) {
     const side = k < c ? along[c] - along[lo] : along[hi] - along[c], t = side ? 1 - Math.abs(along[k] - along[c]) / side : 1, w = l.tidy ? t : t * t * (3 - 2 * t)
     pts[k * 3] += dx * w; pts[k * 3 + 1] += dy * w
@@ -129,7 +130,7 @@ export function pulled(l: Line, all: number[], i: number, dx: number, dy: number
 /** Points no further apart than `gap`, so a line can be bent or cut anywhere. */
 export function finer(l: Line, gap = 4): Line {
   const p = l.pts, out = p.slice(0, 3)
-  for (let i = 3; i < p.length; i += 3) { const n = Math.max(1, Math.ceil(Math.hypot(p[i] - p[i - 3], p[i + 1] - p[i - 2]) / gap)); for (let k = 1; k <= n; k++) for (let z = 0; z < 3; z++) out.push(p[i - 3 + z] + (p[i + z] - p[i - 3 + z]) * k / n) }
+  for (let i = 3; i < p.length; i += 3) { const n = Math.max(1, Math.ceil(hypot(p[i] - p[i - 3], p[i + 1] - p[i - 2]) / gap)); for (let k = 1; k <= n; k++) for (let z = 0; z < 3; z++) out.push(p[i - 3 + z] + (p[i + z] - p[i - 3 + z]) * k / n) }
   return { ...l, pts: out }
 }
 export function smoother(l: Line): Line {

@@ -15,6 +15,7 @@
     "start": "node server/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",
+    "engines": "node tools/engines.mjs",
     "load": "node test/load.ts",
     "themes": "node tools/build-themes.mjs",
     "icons": "node tools/build-icons.mjs",
