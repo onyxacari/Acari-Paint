@@ -1,0 +1,19 @@
+{
+  "id": "/", "name": "Acari Paint", "short_name": "Acari Paint",
+  "description": "Draw with friends in a private room or on a shared live canvas. No sign-up required.",
+  "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#008080", "theme_color": "#c0c0c0",
+  "categories": ["entertainment", "games", "graphics"],
+  "icons": [
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Start a room", "url": "/new", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Go to the Plaza", "url": "/plaza", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "share_target": { "action": "/join", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
+  "protocol_handlers": [{ "protocol": "web+wetpaint", "url": "/join?url=%s" }],
+  "launch_handler": { "client_mode": "navigate-existing" }
+}

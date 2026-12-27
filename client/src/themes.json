@@ -1,0 +1,3482 @@
+[
+ {
+  "id": "standard",
+  "name": "Standard",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#c0c0c0",
+    "paper": "#fdfcf9",
+    "ink": "#121113",
+    "onPaper": "#121113",
+    "ink2": "#303030",
+    "accent": "#000080",
+    "onAccent": "#fdfcf9",
+    "title2": "#1084d0",
+    "a2": "#008080",
+    "a3": "#ffd23e",
+    "wall": {
+     "kind": "wet",
+     "stops": [
+      "#008080",
+      "#ff5fa2",
+      "#c22f78",
+      "#ffc4de",
+      "#ffd23e",
+      "#c8940c",
+      "#fff0b0",
+      "#2f5fe0",
+      "#17348f",
+      "#9dbcff",
+      "#000000"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#3a3b44",
+    "paper": "#1c1d21",
+    "ink": "#f2f2f2",
+    "onPaper": "#f2f2f2",
+    "ink2": "#c4c4c7",
+    "accent": "#1d2f8f",
+    "onAccent": "#fdfcf9",
+    "title2": "#2f6fb0",
+    "a2": "#4cc9c0",
+    "a3": "#ffd23e",
+    "wall": {
+     "kind": "wet",
+     "stops": [
+      "#0c3338",
+      "#a83a6c",
+      "#6e1f46",
+      "#d978a5",
+      "#a8862a",
+      "#6b5210",
+      "#d8bd6a",
+      "#2a478f",
+      "#152555",
+      "#6685c8",
+      "#030c0e"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "windows-95",
+  "name": "Windows 95",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#c0c0c0",
+    "paper": "#fdfcf9",
+    "ink": "#121113",
+    "onPaper": "#121113",
+    "ink2": "#303030",
+    "accent": "#000080",
+    "onAccent": "#fdfcf9",
+    "title2": "#000080",
+    "a2": "#008080",
+    "a3": "#808000",
+    "wall": {
+     "kind": "plain",
+     "stops": [
+      "#008080"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#3c3c3c",
+    "paper": "#181818",
+    "ink": "#f0f0f0",
+    "onPaper": "#f0f0f0",
+    "ink2": "#c3c3c3",
+    "accent": "#1c1c8c",
+    "onAccent": "#fdfcf9",
+    "title2": "#1c1c8c",
+    "a2": "#4cb0b0",
+    "a3": "#c0c050",
+    "wall": {
+     "kind": "plain",
+     "stops": [
+      "#0a2c2c"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "mac-os-8",
+  "name": "Mac OS 8",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#dddddd",
+    "paper": "#fdfcf9",
+    "ink": "#121113",
+    "onPaper": "#121113",
+    "ink2": "#373737",
+    "accent": "#3b3b94",
+    "onAccent": "#fdfcf9",
+    "title2": "#5a5aa8",
+    "a2": "#6666cc",
+    "a3": "#ff9900",
+    "wall": {
+     "kind": "plain",
+     "stops": [
+      "#63639c"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#434347",
+    "paper": "#1c1c1e",
+    "ink": "#f2f2f2",
+    "onPaper": "#f2f2f2",
+    "ink2": "#c6c6c7",
+    "accent": "#4a4aa8",
+    "onAccent": "#fdfcf9",
+    "title2": "#6a6ac0",
+    "a2": "#9a9aee",
+    "a3": "#ffb040",
+    "wall": {
+     "kind": "plain",
+     "stops": [
+      "#26263e"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "boutique-os",
+  "name": "Boutique OS",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#cdc6b3",
+    "paper": "#fbf6ea",
+    "ink": "#1d1826",
+    "onPaper": "#1d1826",
+    "ink2": "#494449",
+    "accent": "#ffce54",
+    "onAccent": "#1d1826",
+    "title2": "#ffdd87",
+    "a2": "#1f9fb8",
+    "a3": "#ff6f9f",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#f7b9cf",
+      "#dcb6ea",
+      "#a99cf5"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#3c354f",
+    "paper": "#181323",
+    "ink": "#fbf3ff",
+    "onPaper": "#fbf3ff",
+    "ink2": "#cbc4d3",
+    "accent": "#ffce54",
+    "onAccent": "#141216",
+    "title2": "#ffdd87",
+    "a2": "#4cc9dd",
+    "a3": "#ff7fae",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#5b2b66",
+      "#38246a",
+      "#16123a"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "stride",
+  "name": "Stride",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#d9c5b0",
+    "paper": "#eae4d3",
+    "ink": "#171310",
+    "onPaper": "#171310",
+    "ink2": "#484038",
+    "accent": "#ff4b12",
+    "onAccent": "#171310",
+    "title2": "#ff8159",
+    "a2": "#171310",
+    "a3": "#c8d400",
+    "wall": {
+     "kind": "grain",
+     "stops": [
+      "#ff4b12",
+      "#e03a05"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#37322e",
+    "paper": "#15120f",
+    "ink": "#f3ecdc",
+    "onPaper": "#f3ecdc",
+    "ink2": "#c4beb1",
+    "accent": "#ff5a22",
+    "onAccent": "#141216",
+    "title2": "#ff8c64",
+    "a2": "#e9e2d0",
+    "a3": "#c8d400",
+    "wall": {
+     "kind": "grain",
+     "stops": [
+      "#1a1512",
+      "#33241c"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "showdown",
+  "name": "Showdown",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#bcc9c5",
+    "paper": "#eef3f1",
+    "ink": "#0b1512",
+    "onPaper": "#0b1512",
+    "ink2": "#37423f",
+    "accent": "#0f7a5d",
+    "onAccent": "#fdfcf9",
+    "title2": "#0b5541",
+    "a2": "#38514a",
+    "a3": "#d63d17",
+    "wall": {
+     "kind": "grid",
+     "stops": [
+      "#dfe9e5",
+      "#b4c9c1",
+      "#7ea398",
+      "#ffffff"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#202926",
+    "paper": "#070c0a",
+    "ink": "#e6f5ee",
+    "onPaper": "#e6f5ee",
+    "ink2": "#b5c2bc",
+    "accent": "#8ff0cf",
+    "onAccent": "#141216",
+    "title2": "#b1f5dd",
+    "a2": "#cfd8d6",
+    "a3": "#ff5a36",
+    "wall": {
+     "kind": "grid",
+     "stops": [
+      "#010302",
+      "#06201a",
+      "#1c6a57",
+      "#a6ffe2"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "after-hours",
+  "name": "After Hours",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#c6c9c1",
+    "paper": "#f1effa",
+    "ink": "#160b3a",
+    "onPaper": "#160b3a",
+    "ink2": "#423b5c",
+    "accent": "#c9ff2e",
+    "onAccent": "#160b3a",
+    "title2": "#d9ff6d",
+    "a2": "#4a1fe0",
+    "a3": "#ff4fc4",
+    "wall": {
+     "kind": "ridges",
+     "stops": [
+      "#b9a4ff",
+      "#7a4dff",
+      "#4a1fe0",
+      "#2509a0",
+      "#d9ff66"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2a204b",
+    "paper": "#0d0720",
+    "ink": "#f2eeff",
+    "onPaper": "#f2eeff",
+    "ink2": "#c0bbd2",
+    "accent": "#c9ff2e",
+    "onAccent": "#141216",
+    "title2": "#d9ff6d",
+    "a2": "#9b7bff",
+    "a3": "#ff4fc4",
+    "wall": {
+     "kind": "ridges",
+     "stops": [
+      "#3a1c9c",
+      "#241067",
+      "#130840",
+      "#070318",
+      "#d9ff66"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "my-home-page",
+  "name": "My Home Page",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#d1c3c9",
+    "paper": "#fffafd",
+    "ink": "#4a1238",
+    "onPaper": "#4a1238",
+    "ink2": "#6c3e5c",
+    "accent": "#ff7dbb",
+    "onAccent": "#4a1238",
+    "title2": "#ffa4cf",
+    "a2": "#7cc6f5",
+    "a3": "#ffe14d",
+    "wall": {
+     "kind": "hearts",
+     "stops": [
+      "#fff4fa",
+      "#ffb9d9",
+      "#ff9ccb"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#45293d",
+    "paper": "#1d0c18",
+    "ink": "#ffeaf5",
+    "onPaper": "#ffeaf5",
+    "ink2": "#d1bac7",
+    "accent": "#ff8cc4",
+    "onAccent": "#141216",
+    "title2": "#ffafd6",
+    "a2": "#8fd0f7",
+    "a3": "#ffe14d",
+    "wall": {
+     "kind": "hearts",
+     "stops": [
+      "#2a0f22",
+      "#5a2247",
+      "#7d2f61"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "greener-grass",
+  "name": "Greener Grass",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#c0c8cd",
+    "paper": "#fbfdf7",
+    "ink": "#12243a",
+    "onPaper": "#12243a",
+    "ink2": "#3e4d5f",
+    "accent": "#1b6fe8",
+    "onAccent": "#fdfcf9",
+    "title2": "#134ea2",
+    "a2": "#7ed321",
+    "a3": "#ffc531",
+    "wall": {
+     "kind": "meadow",
+     "stops": [
+      "#3f94ee",
+      "#c3e7ff",
+      "#86c94e",
+      "#4f9f2c",
+      "#245f18"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#26354c",
+    "paper": "#0a1321",
+    "ink": "#ecf6ff",
+    "onPaper": "#ecf6ff",
+    "ink2": "#bbc6d2",
+    "accent": "#5aa2ff",
+    "onAccent": "#141216",
+    "title2": "#8cbeff",
+    "a2": "#9be03a",
+    "a3": "#ffc531",
+    "wall": {
+     "kind": "meadow",
+     "stops": [
+      "#050d24",
+      "#1d3c6b",
+      "#1f4a2c",
+      "#12331d",
+      "#061509"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "liquid-lilac",
+  "name": "Liquid Lilac",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#c8c3cd",
+    "paper": "#e9dcff",
+    "ink": "#2c1173",
+    "onPaper": "#2c1173",
+    "ink2": "#533e8a",
+    "accent": "#c4f733",
+    "onAccent": "#2c1173",
+    "title2": "#d6f970",
+    "a2": "#5a2fd0",
+    "a3": "#ff7a4d",
+    "wall": {
+     "kind": "liquid",
+     "stops": [
+      "#a37ce6",
+      "#c9a9f7",
+      "#e3d0ff",
+      "#ffffff"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#392769",
+    "paper": "#160b33",
+    "ink": "#eee3ff",
+    "onPaper": "#eee3ff",
+    "ink2": "#c1b4da",
+    "accent": "#c4f733",
+    "onAccent": "#141216",
+    "title2": "#d6f970",
+    "a2": "#a98bff",
+    "a3": "#ff8a61",
+    "wall": {
+     "kind": "liquid",
+     "stops": [
+      "#150836",
+      "#2e1670",
+      "#5a34c4",
+      "#d9c6ff"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "scrapbook",
+  "name": "Scrapbook",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#d3c4c4",
+    "paper": "#f0efeb",
+    "ink": "#15161a",
+    "onPaper": "#15161a",
+    "ink2": "#454245",
+    "accent": "#d83055",
+    "onAccent": "#fdfcf9",
+    "title2": "#97223c",
+    "a2": "#8f7bff",
+    "a3": "#ffd400",
+    "wall": {
+     "kind": "clouds",
+     "stops": [
+      "#7fa3c9",
+      "#b7c3da",
+      "#eccfd2",
+      "#fbe9e0"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#373b46",
+    "paper": "#15171e",
+    "ink": "#f2f1ec",
+    "onPaper": "#f2f1ec",
+    "ink2": "#c3c4c3",
+    "accent": "#ff5c80",
+    "onAccent": "#141216",
+    "title2": "#ff8da6",
+    "a2": "#a99bff",
+    "a3": "#ffd400",
+    "wall": {
+     "kind": "clouds",
+     "stops": [
+      "#10182c",
+      "#283556",
+      "#57486b",
+      "#8a6a80"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "ice-index",
+  "name": "Ice Index",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#c1c5d0",
+    "paper": "#f7faff",
+    "ink": "#111b4d",
+    "onPaper": "#111b4d",
+    "ink2": "#3d466e",
+    "accent": "#1d2f8f",
+    "onAccent": "#fdfcf9",
+    "title2": "#142164",
+    "a2": "#4fd3a8",
+    "a3": "#ff6b8b",
+    "wall": {
+     "kind": "clouds",
+     "stops": [
+      "#6f9ff0",
+      "#a9c9fb",
+      "#dbe9ff",
+      "#ffffff"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#272f58",
+    "paper": "#0b1029",
+    "ink": "#eaf1ff",
+    "onPaper": "#eaf1ff",
+    "ink2": "#b9c1d5",
+    "accent": "#7f9bff",
+    "onAccent": "#141216",
+    "title2": "#a5b9ff",
+    "a2": "#4fd3a8",
+    "a3": "#ff7f9b",
+    "wall": {
+     "kind": "clouds",
+     "stops": [
+      "#060a22",
+      "#12205e",
+      "#2d4bb0",
+      "#8fb2ff"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "holo-drop",
+  "name": "Holo Drop",
+  "group": "Desktops",
+  "modes": {
+   "light": {
+    "card": "#c3c7d4",
+    "paper": "#fbfbfc",
+    "ink": "#1a1b20",
+    "onPaper": "#1a1b20",
+    "ink2": "#44464d",
+    "accent": "#1747e0",
+    "onAccent": "#fdfcf9",
+    "title2": "#10329d",
+    "a2": "#ff9fcb",
+    "a3": "#a9b2c6",
+    "wall": {
+     "kind": "liquid",
+     "stops": [
+      "#aeb6c9",
+      "#d3d8e3",
+      "#f0e4f2",
+      "#ffffff"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2d2f36",
+    "paper": "#0f1014",
+    "ink": "#f3f4f8",
+    "onPaper": "#f3f4f8",
+    "ink2": "#c2c3c8",
+    "accent": "#6d90ff",
+    "onAccent": "#141216",
+    "title2": "#99b1ff",
+    "a2": "#ff9fcb",
+    "a3": "#a9b2c6",
+    "wall": {
+     "kind": "liquid",
+     "stops": [
+      "#090a0e",
+      "#23283a",
+      "#4a4f70",
+      "#e8dcf4"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "that-girl",
+  "name": "That Girl",
+  "group": "Clean",
+  "modes": {
+   "light": {
+    "card": "#c5c8c5",
+    "paper": "#FCFDFB",
+    "ink": "#1e2621",
+    "onPaper": "#1e2621",
+    "ink2": "#484f4a",
+    "accent": "#4E6E58",
+    "onAccent": "#fdfcf9",
+    "title2": "#374d3e",
+    "a2": "#C2A878",
+    "a3": "#DFC99B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#b0beb3",
+      "#eae4d6",
+      "#ebe1c8"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#38403b",
+    "paper": "#151a17",
+    "ink": "#f9f9f7",
+    "onPaper": "#f9f9f7",
+    "ink2": "#c9cbc8",
+    "accent": "#4E6E58",
+    "onAccent": "#fdfcf9",
+    "title2": "#374d3e",
+    "a2": "#C2A878",
+    "a3": "#DFC99B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#253329",
+      "#141915",
+      "#333327"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "vanilla-girl",
+  "name": "Vanilla Girl",
+  "group": "Clean",
+  "modes": {
+   "light": {
+    "card": "#c9c5bf",
+    "paper": "#FFFDF9",
+    "ink": "#3b2e26",
+    "onPaper": "#3b2e26",
+    "ink2": "#5a5048",
+    "accent": "#A67B5B",
+    "onAccent": "#141216",
+    "title2": "#c1a38c",
+    "a2": "#D6B88D",
+    "a3": "#C4A484",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#d7c2b0",
+      "#f1e6d6",
+      "#dfcdb9"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#37302c",
+    "paper": "#15110e",
+    "ink": "#f5ede3",
+    "onPaper": "#f5ede3",
+    "ink2": "#c6beb5",
+    "accent": "#DFC298",
+    "onAccent": "#141216",
+    "title2": "#e9d4b7",
+    "a2": "#D9ABA4",
+    "a3": "#D9ABA4",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#574a3b",
+      "#1C1613",
+      "#3e312d"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "clean-goth",
+  "name": "Clean Goth",
+  "group": "Clean",
+  "modes": {
+   "dark": {
+    "card": "#36363c",
+    "paper": "#141418",
+    "ink": "#f2f0ed",
+    "onPaper": "#f2f0ed",
+    "ink2": "#c3c2c1",
+    "accent": "#D4D4D8",
+    "onAccent": "#141216",
+    "title2": "#e1e1e4",
+    "a2": "#6E2B36",
+    "a3": "#3F3F46",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#49494c",
+      "#0E0E10",
+      "#1f1317"
+     ]
+    }
+   },
+   "light": {
+    "card": "#c9c4c5",
+    "paper": "#fdfcf9",
+    "ink": "#0e0e10",
+    "onPaper": "#0e0e10",
+    "ink2": "#3d3c3d",
+    "accent": "#6E2B36",
+    "onAccent": "#fdfcf9",
+    "title2": "#4d1e26",
+    "a2": "#D4D4D8",
+    "a3": "#3F3F46",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#bca0a5",
+      "#ececee",
+      "#9a9a9e"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "sporty-clean-girl",
+  "name": "Sporty Clean Girl",
+  "group": "Clean",
+  "modes": {
+   "light": {
+    "card": "#c3c5c4",
+    "paper": "#fdfcf9",
+    "ink": "#181a1b",
+    "onPaper": "#181a1b",
+    "ink2": "#434545",
+    "accent": "#1E352F",
+    "onAccent": "#fdfcf9",
+    "title2": "#152521",
+    "a2": "#C27D5B",
+    "a3": "#5B7A96",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#9ba5a1",
+      "#e9d8ce",
+      "#a9b8c5"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2b2f2d",
+    "paper": "#0e100f",
+    "ink": "#f4f5f4",
+    "onPaper": "#f4f5f4",
+    "ink2": "#c2c4c2",
+    "accent": "#DFC298",
+    "onAccent": "#141216",
+    "title2": "#e9d4b7",
+    "a2": "#D9ABA4",
+    "a3": "#D9ABA4",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#4f483b",
+      "#111413",
+      "#352f2d"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "pilates-princess",
+  "name": "Pilates Princess",
+  "group": "Clean",
+  "modes": {
+   "light": {
+    "card": "#cdc5c7",
+    "paper": "#fdfcf9",
+    "ink": "#261d20",
+    "onPaper": "#261d20",
+    "ink2": "#50474a",
+    "accent": "#D46C89",
+    "onAccent": "#261D20",
+    "title2": "#e198ac",
+    "a2": "#C8A27C",
+    "a3": "#F0A8BC",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#eabdc8",
+      "#eee3d8",
+      "#f5d0d9"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#312a2d",
+    "paper": "#110d0f",
+    "ink": "#faf8f6",
+    "onPaper": "#faf8f6",
+    "ink2": "#c8c5c4",
+    "accent": "#E684A0",
+    "onAccent": "#141216",
+    "title2": "#eea9bd",
+    "a2": "#F5B8C9",
+    "a3": "#9FC2A9",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#53333d",
+      "#141012",
+      "#3d2e33"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "athleisure",
+  "name": "Athleisure",
+  "group": "Clean",
+  "modes": {
+   "light": {
+    "card": "#cec4c7",
+    "paper": "#fdfcf9",
+    "ink": "#1c2129",
+    "onPaper": "#1c2129",
+    "ink2": "#494a51",
+    "accent": "#E05A84",
+    "onAccent": "#1C2129",
+    "title2": "#e98ca9",
+    "a2": "#3B6EC2",
+    "a3": "#5D9173",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#eeb6c8",
+      "#c9d6ec",
+      "#abc5b7"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2a2f37",
+    "paper": "#0d1015",
+    "ink": "#f8f9fa",
+    "onPaper": "#f8f9fa",
+    "ink2": "#c5c7c9",
+    "accent": "#F5719B",
+    "onAccent": "#141216",
+    "title2": "#f89cb9",
+    "a2": "#78B893",
+    "a3": "#6699EB",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#542f3f",
+      "#0F1217",
+      "#22302d"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "goth",
+  "name": "Goth",
+  "group": "Noir",
+  "modes": {
+   "dark": {
+    "card": "#35303a",
+    "paper": "#131117",
+    "ink": "#ece8ef",
+    "onPaper": "#ece8ef",
+    "ink2": "#bebac2",
+    "accent": "#8A1C26",
+    "onAccent": "#fdfcf9",
+    "title2": "#61141b",
+    "a2": "#4A2E5E",
+    "a3": "#46404D",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#2e0d11",
+      "#070608",
+      "#130d17"
+     ]
+    }
+   },
+   "light": {
+    "card": "#cfc6c7",
+    "paper": "#fdfcf9",
+    "ink": "#070608",
+    "onPaper": "#070608",
+    "ink2": "#393638",
+    "accent": "#8A1C26",
+    "onAccent": "#fdfcf9",
+    "title2": "#61141b",
+    "a2": "#4A2E5E",
+    "a3": "#46404D",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#c7989e",
+      "#cac0cf",
+      "#9d99a1"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "industrial-darkwave",
+  "name": "Industrial Darkwave",
+  "group": "Noir",
+  "modes": {
+   "dark": {
+    "card": "#34373f",
+    "paper": "#131519",
+    "ink": "#e8ecf2",
+    "onPaper": "#e8ecf2",
+    "ink2": "#bbbfc5",
+    "accent": "#F59E0B",
+    "onAccent": "#141216",
+    "title2": "#f8bb54",
+    "a2": "#38BDF8",
+    "a3": "#EF4444",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#4f360b",
+      "#08090B",
+      "#112936"
+     ]
+    }
+   },
+   "light": {
+    "card": "#ccc5b9",
+    "paper": "#fdfcf9",
+    "ink": "#08090b",
+    "onPaper": "#08090b",
+    "ink2": "#393837",
+    "accent": "#F59E0B",
+    "onAccent": "#08090B",
+    "title2": "#f8bb54",
+    "a2": "#38BDF8",
+    "a3": "#EF4444",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#f3d094",
+      "#c3e6f7",
+      "#f09c9e"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "dark-coquette",
+  "name": "Dark Coquette",
+  "group": "Noir",
+  "modes": {
+   "dark": {
+    "card": "#2e2328",
+    "paper": "#0f090c",
+    "ink": "#f7ecef",
+    "onPaper": "#f7ecef",
+    "ink2": "#c5babd",
+    "accent": "#A82039",
+    "onAccent": "#fdfcf9",
+    "title2": "#761628",
+    "a2": "#E0A15A",
+    "a3": "#DF8A9E",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#3f111b",
+      "#120B0E",
+      "#37261c"
+     ]
+    }
+   },
+   "light": {
+    "card": "#d2c5c7",
+    "paper": "#FBF7F8",
+    "ink": "#120b0e",
+    "onPaper": "#120b0e",
+    "ink2": "#423a3c",
+    "accent": "#9E1B32",
+    "onAccent": "#fdfcf9",
+    "title2": "#6f1323",
+    "a2": "#7A5260",
+    "a3": "#C4833B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#d0949f",
+      "#d6c6cb",
+      "#dcb895"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "punk",
+  "name": "Punk",
+  "group": "Riot",
+  "modes": {
+   "light": {
+    "card": "#d2c2c0",
+    "paper": "#FAF8F4",
+    "ink": "#111111",
+    "onPaper": "#111111",
+    "ink2": "#413d3d",
+    "accent": "#D9232E",
+    "onAccent": "#fdfcf9",
+    "title2": "#981920",
+    "a2": "#F5D90A",
+    "a3": "#E61E6E",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e8999a",
+      "#f3eab1",
+      "#ec87ac"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2d2d2d",
+    "paper": "#0f0f0f",
+    "ink": "#f5f2ed",
+    "onPaper": "#f5f2ed",
+    "ink2": "#c3c1bd",
+    "accent": "#D9232E",
+    "onAccent": "#fdfcf9",
+    "title2": "#981920",
+    "a2": "#F5D90A",
+    "a3": "#E61E6E",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#491216",
+      "#0b0b0b",
+      "#35300b"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "emo",
+  "name": "Emo",
+  "group": "Riot",
+  "modes": {
+   "dark": {
+    "card": "#28262d",
+    "paper": "#0c0a0f",
+    "ink": "#f2eff5",
+    "onPaper": "#f2eff5",
+    "ink2": "#c0bdc3",
+    "accent": "#D62839",
+    "onAccent": "#fdfcf9",
+    "title2": "#961c28",
+    "a2": "#2EC4B6",
+    "a3": "#7B2CBF",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#48131b",
+      "#0B0A0E",
+      "#112b2c"
+     ]
+    }
+   },
+   "light": {
+    "card": "#d1c4c5",
+    "paper": "#fdfcf9",
+    "ink": "#0b0a0e",
+    "onPaper": "#0b0a0e",
+    "ink2": "#3d393c",
+    "accent": "#D62839",
+    "onAccent": "#fdfcf9",
+    "title2": "#961c28",
+    "a2": "#2EC4B6",
+    "a3": "#7B2CBF",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e99fa8",
+      "#c5e9e8",
+      "#b991dc"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "grunge",
+  "name": "Grunge",
+  "group": "Riot",
+  "modes": {
+   "light": {
+    "card": "#cbbcb1",
+    "paper": "#f2efec",
+    "ink": "#1e1d1b",
+    "onPaper": "#1e1d1b",
+    "ink2": "#494541",
+    "accent": "#8F342E",
+    "onAccent": "#fdfcf9",
+    "title2": "#642420",
+    "a2": "#C8963E",
+    "a3": "#4D6475",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#c39a91",
+      "#e0d0b2",
+      "#9ba4a7"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#383736",
+    "paper": "#151514",
+    "ink": "#ede9e1",
+    "onPaper": "#ede9e1",
+    "ink2": "#c0bdb6",
+    "accent": "#8F342E",
+    "onAccent": "#fdfcf9",
+    "title2": "#642420",
+    "a2": "#C8963E",
+    "a3": "#4D6475",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#391d1a",
+      "#141312",
+      "#342b1a"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "kinderwhore",
+  "name": "Riot Grrrl",
+  "group": "Riot",
+  "modes": {
+   "light": {
+    "card": "#cfc4c0",
+    "paper": "#F9F6F0",
+    "ink": "#181516",
+    "onPaper": "#181516",
+    "ink2": "#464141",
+    "accent": "#8C1D2B",
+    "onAccent": "#fdfcf9",
+    "title2": "#62141e",
+    "a2": "#D96B84",
+    "a3": "#A34234",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#c49292",
+      "#e8c7c6",
+      "#c89488"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#302b2d",
+    "paper": "#110e0f",
+    "ink": "#f4ede4",
+    "onPaper": "#f4ede4",
+    "ink2": "#c3bdb6",
+    "accent": "#E57A93",
+    "onAccent": "#141216",
+    "title2": "#eda2b3",
+    "a2": "#B8293B",
+    "a3": "#B8293B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#512f37",
+      "#120F10",
+      "#301418"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "tumblr-grunge",
+  "name": "Tumblr Grunge",
+  "group": "Riot",
+  "modes": {
+   "dark": {
+    "card": "#2b2d32",
+    "paper": "#0e0f12",
+    "ink": "#f2f2f4",
+    "onPaper": "#f2f2f4",
+    "ink2": "#c0c1c4",
+    "accent": "#C48B9F",
+    "onAccent": "#141216",
+    "title2": "#d6aebc",
+    "a2": "#7A2E3D",
+    "a3": "#647D94",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#473740",
+      "#111317",
+      "#24181e"
+     ]
+    }
+   },
+   "light": {
+    "card": "#cbc5c8",
+    "paper": "#fdfcf9",
+    "ink": "#141518",
+    "onPaper": "#141518",
+    "ink2": "#424144",
+    "accent": "#B8768D",
+    "onAccent": "#141518",
+    "title2": "#cd9faf",
+    "a2": "#567087",
+    "a3": "#567087",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#d4b9c4",
+      "#c4cbd3",
+      "#9fadba"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "glam-punk",
+  "name": "Glam Punk",
+  "group": "Riot",
+  "modes": {
+   "dark": {
+    "card": "#29252f",
+    "paper": "#0c0a10",
+    "ink": "#f6f2ea",
+    "onPaper": "#f6f2ea",
+    "ink2": "#c3bfbb",
+    "accent": "#dd2c2b",
+    "onAccent": "#fdfcf9",
+    "title2": "#9b1f1e",
+    "a2": "#1D56C9",
+    "a3": "#D92672",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#4b1418",
+      "#0C0A10",
+      "#0f1831"
+     ]
+    }
+   },
+   "light": {
+    "card": "#d4c4be",
+    "paper": "#FCF9F2",
+    "ink": "#111014",
+    "onPaper": "#111014",
+    "ink2": "#423d3f",
+    "accent": "#dd2c2b",
+    "onAccent": "#fdfcf9",
+    "title2": "#9b1f1e",
+    "a2": "#1D56C9",
+    "a3": "#D4A12A",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#ea9d97",
+      "#bec9df",
+      "#e4c888"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "scene",
+  "name": "Scene",
+  "group": "Y2K",
+  "modes": {
+   "dark": {
+    "card": "#26262a",
+    "paper": "#0a0a0d",
+    "ink": "#fdfcf9",
+    "onPaper": "#fdfcf9",
+    "ink2": "#c9c9ca",
+    "accent": "#FF1E8A",
+    "onAccent": "#141216",
+    "title2": "#ff62ad",
+    "a2": "#00E5FF",
+    "a3": "#76FF03",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#530f32",
+      "#09090C",
+      "#073138"
+     ]
+    }
+   },
+   "light": {
+    "card": "#d5c3cb",
+    "paper": "#fdfcf9",
+    "ink": "#09090c",
+    "onPaper": "#09090c",
+    "ink2": "#3c383c",
+    "accent": "#FF1E8A",
+    "onAccent": "#09090C",
+    "title2": "#ff62ad",
+    "a2": "#00E5FF",
+    "a3": "#76FF03",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#ffa1ce",
+      "#bff9ff",
+      "#bbff81"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "e-girl-e-boy",
+  "name": "E-Girl / E-Boy",
+  "group": "Y2K",
+  "modes": {
+   "dark": {
+    "card": "#35353f",
+    "paper": "#131319",
+    "ink": "#f5f5fa",
+    "onPaper": "#f5f5fa",
+    "ink2": "#c5c5cb",
+    "accent": "#FF3366",
+    "onAccent": "#141216",
+    "title2": "#ff7094",
+    "a2": "#6366F1",
+    "a3": "#22D3EE",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#531627",
+      "#09090C",
+      "#191a35"
+     ]
+    }
+   },
+   "light": {
+    "card": "#d1c1c5",
+    "paper": "#fdfcf9",
+    "ink": "#09090c",
+    "onPaper": "#09090c",
+    "ink2": "#3b373a",
+    "accent": "#FF3366",
+    "onAccent": "#09090C",
+    "title2": "#ff7094",
+    "a2": "#6366F1",
+    "a3": "#22D3EE",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#fca6bd",
+      "#d4d4f9",
+      "#8ee6f5"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "indie-sleaze",
+  "name": "Indie Sleaze",
+  "group": "Y2K",
+  "modes": {
+   "dark": {
+    "card": "#272729",
+    "paper": "#0b0b0c",
+    "ink": "#faf9f6",
+    "onPaper": "#faf9f6",
+    "ink2": "#c5c5c3",
+    "accent": "#D91E36",
+    "onAccent": "#fdfcf9",
+    "title2": "#981526",
+    "a2": "#D4AF37",
+    "a3": "#2563EB",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#481018",
+      "#0A0A0B",
+      "#2e2813"
+     ]
+    }
+   },
+   "light": {
+    "card": "#d1c3c5",
+    "paper": "#fdfcf9",
+    "ink": "#0a0a0b",
+    "onPaper": "#0a0a0b",
+    "ink2": "#3c383a",
+    "accent": "#D91E36",
+    "onAccent": "#fdfcf9",
+    "title2": "#981526",
+    "a2": "#D4AF37",
+    "a3": "#2563EB",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#ed9ea8",
+      "#f2e8c9",
+      "#91aff3"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "cyber-y2k",
+  "name": "Cyber Y2K",
+  "group": "Y2K",
+  "modes": {
+   "light": {
+    "card": "#bcc9d3",
+    "paper": "#F9FBFD",
+    "ink": "#0d131f",
+    "onPaper": "#0d131f",
+    "ink2": "#39414c",
+    "accent": "#0099FF",
+    "onAccent": "#0D131F",
+    "title2": "#4db8ff",
+    "a2": "#A855F7",
+    "a3": "#EC4899",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#87caf7",
+      "#d9c7f3",
+      "#eb9bc6"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2a2e39",
+    "paper": "#0d0f16",
+    "ink": "#edf1f5",
+    "onPaper": "#edf1f5",
+    "ink2": "#bcc0c6",
+    "accent": "#0099FF",
+    "onAccent": "#141216",
+    "title2": "#4db8ff",
+    "a2": "#A855F7",
+    "a3": "#EC4899",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#06365b",
+      "#080c14",
+      "#25193d"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "frutiger-aero",
+  "name": "Frutiger Aero",
+  "group": "Y2K",
+  "modes": {
+   "light": {
+    "card": "#bcc9d3",
+    "paper": "#F9FDFF",
+    "ink": "#0b253a",
+    "onPaper": "#0b253a",
+    "ink2": "#374e60",
+    "accent": "#0088E8",
+    "onAccent": "#141216",
+    "title2": "#4dacef",
+    "a2": "#00C2FF",
+    "a3": "#28B84A",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#85c7f4",
+      "#ade8fe",
+      "#87d6a4"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#273541",
+    "paper": "#0b131a",
+    "ink": "#eff8ff",
+    "onPaper": "#eff8ff",
+    "ink2": "#bdc7d0",
+    "accent": "#00D4FF",
+    "onAccent": "#141216",
+    "title2": "#4de1ff",
+    "a2": "#34D399",
+    "a3": "#34D399",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#044e65",
+      "#061523",
+      "#0e3738"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "electroclash",
+  "name": "Electroclash",
+  "group": "Y2K",
+  "modes": {
+   "dark": {
+    "card": "#252529",
+    "paper": "#0a0a0c",
+    "ink": "#fdfcf9",
+    "onPaper": "#fdfcf9",
+    "ink2": "#c9c9ca",
+    "accent": "#FF1E42",
+    "onAccent": "#141216",
+    "title2": "#ff627b",
+    "a2": "#FFD600",
+    "a3": "#00D4FF",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#520f1b",
+      "#08080A",
+      "#342d08"
+     ]
+    }
+   },
+   "light": {
+    "card": "#d3c2c6",
+    "paper": "#F2F3F5",
+    "ink": "#08080a",
+    "onPaper": "#08080a",
+    "ink2": "#3b3739",
+    "accent": "#FF1E42",
+    "onAccent": "#08080A",
+    "title2": "#ff627b",
+    "a2": "#FFD600",
+    "a3": "#00B8E6",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#ffa1b0",
+      "#fff5bf",
+      "#80dcf3"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "skatecore",
+  "name": "Skatecore",
+  "group": "Street",
+  "modes": {
+   "light": {
+    "card": "#d1c3b9",
+    "paper": "#FAF9F6",
+    "ink": "#141416",
+    "onPaper": "#141416",
+    "ink2": "#43403f",
+    "accent": "#FF5500",
+    "onAccent": "#141416",
+    "title2": "#ff884d",
+    "a2": "#DC1E2D",
+    "a3": "#1E40AF",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#f3aa84",
+      "#e7b6b6",
+      "#8494c9"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2c2c30",
+    "paper": "#0e0e11",
+    "ink": "#f5f4f0",
+    "onPaper": "#f5f4f0",
+    "ink2": "#c3c2c0",
+    "accent": "#FF661A",
+    "onAccent": "#141216",
+    "title2": "#ff945f",
+    "a2": "#7A875C",
+    "a3": "#7A875C",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#582a14",
+      "#101012",
+      "#23251f"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "boom-bap",
+  "name": "Boom Bap",
+  "group": "Street",
+  "modes": {
+   "light": {
+    "card": "#d1c2bb",
+    "paper": "#F5F2EA",
+    "ink": "#161616",
+    "onPaper": "#161616",
+    "ink2": "#45413f",
+    "accent": "#C82828",
+    "onAccent": "#fdfcf9",
+    "title2": "#8c1c1c",
+    "a2": "#D4943A",
+    "a3": "#34D399",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#d9938c",
+      "#e1cdae",
+      "#8ddab7"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2d2d2d",
+    "paper": "#0f0f0f",
+    "ink": "#f5f2ea",
+    "onPaper": "#f5f2ea",
+    "ink2": "#c3c1bb",
+    "accent": "#E0A248",
+    "onAccent": "#141216",
+    "title2": "#e9be7f",
+    "a2": "#DC3232",
+    "a3": "#34D399",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#4f3d22",
+      "#111111",
+      "#361717"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "hypebeast",
+  "name": "Hypebeast",
+  "group": "Street",
+  "modes": {
+   "light": {
+    "card": "#d1c4c4",
+    "paper": "#fdfcf9",
+    "ink": "#18181a",
+    "onPaper": "#18181a",
+    "ink2": "#464345",
+    "accent": "#D92B2B",
+    "onAccent": "#fdfcf9",
+    "title2": "#981e1e",
+    "a2": "#234B8C",
+    "a3": "#C99852",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e99e9a",
+      "#c1c8d3",
+      "#dfc59f"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2c2c30",
+    "paper": "#0e0e11",
+    "ink": "#f5f2eb",
+    "onPaper": "#f5f2eb",
+    "ink2": "#c3c1bc",
+    "accent": "#F23D3D",
+    "onAccent": "#141216",
+    "title2": "#f67777",
+    "a2": "#4B83DB",
+    "a3": "#E8D8B5",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#551e20",
+      "#111113",
+      "#1b2637"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "gorpcore",
+  "name": "Gorpcore",
+  "group": "Street",
+  "modes": {
+   "light": {
+    "card": "#c6c8c6",
+    "paper": "#fdfcf9",
+    "ink": "#1c211e",
+    "onPaper": "#1c211e",
+    "ink2": "#474b48",
+    "accent": "#4A5D46",
+    "onAccent": "#fdfcf9",
+    "title2": "#344131",
+    "a2": "#D95A2B",
+    "a3": "#C48B3F",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#adb3a6",
+      "#edccbc",
+      "#dcbf96"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2a2e2b",
+    "paper": "#0d0f0e",
+    "ink": "#f4f2ec",
+    "onPaper": "#f4f2ec",
+    "ink2": "#c2c1bc",
+    "accent": "#F26D3D",
+    "onAccent": "#141216",
+    "title2": "#f69977",
+    "a2": "#789972",
+    "a3": "#6FA3CC",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#532d1e",
+      "#0F1210",
+      "#222a22"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "cbk-minimalism",
+  "name": "CBK Minimalism",
+  "group": "Heritage",
+  "modes": {
+   "light": {
+    "card": "#ccc6c3",
+    "paper": "#fdfcf9",
+    "ink": "#111111",
+    "onPaper": "#111111",
+    "ink2": "#403e3e",
+    "accent": "#8C4A27",
+    "onAccent": "#fdfcf9",
+    "title2": "#62341b",
+    "a2": "#B86B35",
+    "a3": "#6E1E2A",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#caae9d",
+      "#e7d3c3",
+      "#b38a8e"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#292927",
+    "paper": "#0c0c0b",
+    "ink": "#f4f2ec",
+    "onPaper": "#f4f2ec",
+    "ink2": "#c1c0bb",
+    "accent": "#8C4A27",
+    "onAccent": "#fdfcf9",
+    "title2": "#62341b",
+    "a2": "#B86B35",
+    "a3": "#6E1E2A",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#331f14",
+      "#0D0D0C",
+      "#2c1e13"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "britpop",
+  "name": "Britpop",
+  "group": "Heritage",
+  "modes": {
+   "light": {
+    "card": "#d2c4bf",
+    "paper": "#F7F5EE",
+    "ink": "#141619",
+    "onPaper": "#141619",
+    "ink2": "#444243",
+    "accent": "#C81E2B",
+    "onAccent": "#fdfcf9",
+    "title2": "#8c151e",
+    "a2": "#1B499B",
+    "a3": "#6CA6CD",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#dc9292",
+      "#b6bfcc",
+      "#abc6d5"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#283243",
+    "paper": "#0c121c",
+    "ink": "#f7f5ee",
+    "onPaper": "#f7f5ee",
+    "ink2": "#c3c4c3",
+    "accent": "#E02836",
+    "onAccent": "#fdfcf9",
+    "title2": "#9d1c26",
+    "a2": "#7CC0EB",
+    "a3": "#DFAD4B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#4d1820",
+      "#0E1116",
+      "#22313c"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "eclectic-grandpa",
+  "name": "Eclectic Grandpa",
+  "group": "Heritage",
+  "modes": {
+   "light": {
+    "card": "#cdc5c0",
+    "paper": "#FAF7F0",
+    "ink": "#241a14",
+    "onPaper": "#241a14",
+    "ink2": "#4e453f",
+    "accent": "#6E242B",
+    "onAccent": "#fdfcf9",
+    "title2": "#4d191e",
+    "a2": "#C98E32",
+    "a3": "#8C4B27",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#bb9794",
+      "#e8d4b5",
+      "#bf9b84"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#342b27",
+    "paper": "#130e0b",
+    "ink": "#faf5eb",
+    "onPaper": "#faf5eb",
+    "ink2": "#c9c3ba",
+    "accent": "#DFA13E",
+    "onAccent": "#141216",
+    "title2": "#e9bd78",
+    "a2": "#9E353F",
+    "a3": "#468263",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#523c1b",
+      "#16100C",
+      "#2e1715"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "preppy",
+  "name": "Preppy",
+  "group": "Heritage",
+  "modes": {
+   "light": {
+    "card": "#c3c8c5",
+    "paper": "#fdfcf9",
+    "ink": "#1a2639",
+    "onPaper": "#1a2639",
+    "ink2": "#444f5c",
+    "accent": "#245C43",
+    "onAccent": "#fdfcf9",
+    "title2": "#19402f",
+    "a2": "#B8293D",
+    "a3": "#C96846",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#a1b7aa",
+      "#eac5c7",
+      "#e2b19e"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#28303f",
+    "paper": "#0c1119",
+    "ink": "#fbf9f5",
+    "onPaper": "#fbf9f5",
+    "ink2": "#c6c7c8",
+    "accent": "#47A37A",
+    "onAccent": "#141216",
+    "title2": "#7ebfa2",
+    "a2": "#E04A5E",
+    "a3": "#E3B45B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#1e3e39",
+      "#0D131D",
+      "#331d29"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "rockstar-girlfriend",
+  "name": "Rockstar Girlfriend",
+  "group": "Boho",
+  "modes": {
+   "light": {
+    "card": "#cfc5c2",
+    "paper": "#FAF7F2",
+    "ink": "#161211",
+    "onPaper": "#161211",
+    "ink2": "#443f3d",
+    "accent": "#7D1E2B",
+    "onAccent": "#fdfcf9",
+    "title2": "#58151e",
+    "a2": "#B87635",
+    "a3": "#C49A45",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#bf9493",
+      "#e1ccb5",
+      "#dac292"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#302a2a",
+    "paper": "#110d0d",
+    "ink": "#faf7f2",
+    "onPaper": "#faf7f2",
+    "ink2": "#c8c4c0",
+    "accent": "#A6293A",
+    "onAccent": "#fdfcf9",
+    "title2": "#741d29",
+    "a2": "#D9AE57",
+    "a3": "#D9AE57",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#3e161b",
+      "#120E0E",
+      "#362b1b"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "laurel-canyon-boho",
+  "name": "Laurel Canyon Boho",
+  "group": "Boho",
+  "modes": {
+   "light": {
+    "card": "#d1c6c0",
+    "paper": "#FCF9F2",
+    "ink": "#241914",
+    "onPaper": "#241914",
+    "ink2": "#4f443f",
+    "accent": "#B8523B",
+    "onAccent": "#fdfcf9",
+    "title2": "#813929",
+    "a2": "#D6983A",
+    "a3": "#3B8B91",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#dbac9b",
+      "#edd8b7",
+      "#98bcb9"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#362c28",
+    "paper": "#140e0c",
+    "ink": "#faf5eb",
+    "onPaper": "#faf5eb",
+    "ink2": "#c9c3ba",
+    "accent": "#E5A84B",
+    "onAccent": "#141216",
+    "title2": "#edc281",
+    "a2": "#D4654C",
+    "a3": "#4EA5AB",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#553e20",
+      "#17100D",
+      "#391f18"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "coastal-grandmother",
+  "name": "Coastal Grandmother",
+  "group": "Boho",
+  "modes": {
+   "light": {
+    "card": "#c8c9c3",
+    "paper": "#FFFDF9",
+    "ink": "#26211b",
+    "onPaper": "#26211b",
+    "ink2": "#4f4b45",
+    "accent": "#5C7856",
+    "onAccent": "#fdfcf9",
+    "title2": "#40543c",
+    "a2": "#C4684B",
+    "a3": "#D6B483",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#b8c2b0",
+      "#edd4c8",
+      "#e9d6bb"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2e312c",
+    "paper": "#0f110e",
+    "ink": "#fbf8f2",
+    "onPaper": "#fbf8f2",
+    "ink2": "#c8c6c1",
+    "accent": "#7FA377",
+    "onAccent": "#141216",
+    "title2": "#a5bfa0",
+    "a2": "#E08265",
+    "a3": "#8FB5D6",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#333f30",
+      "#121411",
+      "#372820"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "grandmacore",
+  "name": "Grandmacore",
+  "group": "Nature",
+  "modes": {
+   "light": {
+    "card": "#d0c6c3",
+    "paper": "#FFFDF9",
+    "ink": "#2e221d",
+    "onPaper": "#2e221d",
+    "ink2": "#574b47",
+    "accent": "#C25E56",
+    "onAccent": "#121113",
+    "title2": "#d48e89",
+    "a2": "#C99A4E",
+    "a3": "#E6A49E",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e3b7af",
+      "#efe0c8",
+      "#f1cec7"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#362d29",
+    "paper": "#140f0c",
+    "ink": "#fbf7f0",
+    "onPaper": "#fbf7f0",
+    "ink2": "#cac5be",
+    "accent": "#DB746B",
+    "onAccent": "#141216",
+    "title2": "#e69e97",
+    "a2": "#F0B5AF",
+    "a3": "#96B08C",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#522f2a",
+      "#17110E",
+      "#3e2f2b"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "fairycore",
+  "name": "Fairycore",
+  "group": "Nature",
+  "modes": {
+   "light": {
+    "card": "#c6c9c7",
+    "paper": "#fdfcf9",
+    "ink": "#1f2b23",
+    "onPaper": "#1f2b23",
+    "ink2": "#49534c",
+    "accent": "#4D6E58",
+    "onAccent": "#fdfcf9",
+    "title2": "#364d3e",
+    "a2": "#D6B46C",
+    "a3": "#D9829B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#b0bfb4",
+      "#efe9d4",
+      "#e8bec9"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#29332c",
+    "paper": "#0c120e",
+    "ink": "#f7faf6",
+    "onPaper": "#f7faf6",
+    "ink2": "#c4c8c4",
+    "accent": "#78B88E",
+    "onAccent": "#141216",
+    "title2": "#a1cdb0",
+    "a2": "#EB94AD",
+    "a3": "#D2C9F5",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#2e4536",
+      "#0E1410",
+      "#362b2c"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "goblincore",
+  "name": "Goblincore",
+  "group": "Nature",
+  "modes": {
+   "light": {
+    "card": "#cdc4c1",
+    "paper": "#FFFDF8",
+    "ink": "#2a231c",
+    "onPaper": "#2a231c",
+    "ink2": "#534b45",
+    "accent": "#D46E82",
+    "onAccent": "#2A231C",
+    "title2": "#e19aa8",
+    "a2": "#D9A441",
+    "a3": "#C9A66B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#ebbec2",
+      "#f3e3c5",
+      "#e2cfae"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#332f2a",
+    "paper": "#12100d",
+    "ink": "#fbf8f1",
+    "onPaper": "#fbf8f1",
+    "ink2": "#c9c6bf",
+    "accent": "#E68396",
+    "onAccent": "#141216",
+    "title2": "#eea8b6",
+    "a2": "#89A36D",
+    "a3": "#E8B654",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#533437",
+      "#14120E",
+      "#292c1f"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "farmcore",
+  "name": "Farmcore",
+  "group": "Nature",
+  "modes": {
+   "light": {
+    "card": "#d0c4c1",
+    "paper": "#FFFDF9",
+    "ink": "#261e19",
+    "onPaper": "#261e19",
+    "ink2": "#514843",
+    "accent": "#C4423B",
+    "onAccent": "#fdfcf9",
+    "title2": "#892e29",
+    "a2": "#C9933B",
+    "a3": "#456482",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e4aca5",
+      "#efdfc4",
+      "#a0aeba"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#332c29",
+    "paper": "#120e0c",
+    "ink": "#fbf8f2",
+    "onPaper": "#fbf8f2",
+    "ink2": "#c9c5c0",
+    "accent": "#E05A53",
+    "onAccent": "#141216",
+    "title2": "#e98c87",
+    "a2": "#7AA1C7",
+    "a3": "#E8B35A",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#512623",
+      "#14100E",
+      "#262a2f"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "lolita-kawaii",
+  "name": "Lolita Kawaii",
+  "group": "Soft",
+  "modes": {
+   "light": {
+    "card": "#cec4c6",
+    "paper": "#fdfcf9",
+    "ink": "#3a232b",
+    "onPaper": "#3a232b",
+    "ink2": "#5f4b52",
+    "accent": "#E05A80",
+    "onAccent": "#141216",
+    "title2": "#e98ca6",
+    "a2": "#CFA968",
+    "a3": "#8CD3C5",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#f2b5c6",
+      "#f3e4d5",
+      "#c6e5df"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#513d43",
+    "paper": "#24181c",
+    "ink": "#fff9fa",
+    "onPaper": "#fff9fa",
+    "ink2": "#d4cacc",
+    "accent": "#E05A80",
+    "onAccent": "#141216",
+    "title2": "#e98ca6",
+    "a2": "#CFA968",
+    "a3": "#8CD3C5",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#5e2b3a",
+      "#26171c",
+      "#44312a"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "soft-girl",
+  "name": "Soft Girl",
+  "group": "Soft",
+  "modes": {
+   "light": {
+    "card": "#cec4c7",
+    "paper": "#fdfcf9",
+    "ink": "#2e1f27",
+    "onPaper": "#2e1f27",
+    "ink2": "#56484f",
+    "accent": "#DE5D8B",
+    "onAccent": "#2E1F27",
+    "title2": "#e88eae",
+    "a2": "#F5D27A",
+    "a3": "#A9C8F5",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#f0b7cd",
+      "#fbefdc",
+      "#d3e1f9"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#352a32",
+    "paper": "#130d12",
+    "ink": "#fdf9fc",
+    "onPaper": "#fdf9fc",
+    "ink2": "#cbc5ca",
+    "accent": "#F07AA5",
+    "onAccent": "#141216",
+    "title2": "#f5a2c0",
+    "a2": "#B8D2FA",
+    "a3": "#F7DC8B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#572f40",
+      "#160F14",
+      "#33323d"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "harajuku-kawaii",
+  "name": "Harajuku Kawaii",
+  "group": "Soft",
+  "modes": {
+   "light": {
+    "card": "#d2c5cb",
+    "paper": "#fdfcf9",
+    "ink": "#2b1a24",
+    "onPaper": "#2b1a24",
+    "ink2": "#55454e",
+    "accent": "#E34282",
+    "onAccent": "#141216",
+    "title2": "#eb7ba8",
+    "a2": "#9BD4F5",
+    "a3": "#FCE07E",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#f3acc9",
+      "#e6f0fa",
+      "#feedbd"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#342832",
+    "paper": "#130c12",
+    "ink": "#fff9fc",
+    "onPaper": "#fff9fc",
+    "ink2": "#ccc5ca",
+    "accent": "#FF6BA6",
+    "onAccent": "#141216",
+    "title2": "#ff97c1",
+    "a2": "#7DD3FC",
+    "a3": "#FDE047",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#5b2940",
+      "#150D14",
+      "#28313e"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "ulzzang",
+  "name": "Ulzzang",
+  "group": "Soft",
+  "modes": {
+   "light": {
+    "card": "#ccc5c7",
+    "paper": "#fdfcf9",
+    "ink": "#2d2124",
+    "onPaper": "#2d2124",
+    "ink2": "#554a4d",
+    "accent": "#F2A7B5",
+    "onAccent": "#2D2124",
+    "title2": "#f6c1cb",
+    "a2": "#D9B29C",
+    "a3": "#B8D2EC",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#f8d7db",
+      "#f3e7e0",
+      "#dae6f2"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#332a2e",
+    "paper": "#120d0f",
+    "ink": "#fcf9f7",
+    "onPaper": "#fcf9f7",
+    "ink2": "#cac5c5",
+    "accent": "#F07890",
+    "onAccent": "#141216",
+    "title2": "#f5a1b1",
+    "a2": "#F7B9C5",
+    "a3": "#C5DCF2",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#572f38",
+      "#150F12",
+      "#3e2e32"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "art-hoe",
+  "name": "Sunny Sketchbook",
+  "group": "Soft",
+  "modes": {
+   "light": {
+    "card": "#cec5c5",
+    "paper": "#fdfcf9",
+    "ink": "#26201d",
+    "onPaper": "#26201d",
+    "ink2": "#504947",
+    "accent": "#DE6875",
+    "onAccent": "#26201D",
+    "title2": "#e8959e",
+    "a2": "#E5A93B",
+    "a3": "#CCA052",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#efbcbe",
+      "#f6e5c4",
+      "#e4cda2"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#332e2b",
+    "paper": "#120f0e",
+    "ink": "#fcf9f2",
+    "onPaper": "#fcf9f2",
+    "ink2": "#cac6c0",
+    "accent": "#F07D8A",
+    "onAccent": "#141216",
+    "title2": "#f5a4ad",
+    "a2": "#F2BA52",
+    "a3": "#9EBCE0",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#573235",
+      "#151210",
+      "#3d301c"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "decora",
+  "name": "Decora",
+  "group": "Soft",
+  "modes": {
+   "light": {
+    "card": "#d2c5cb",
+    "paper": "#fdfcf9",
+    "ink": "#2a1824",
+    "onPaper": "#2a1824",
+    "ink2": "#54434e",
+    "accent": "#E03C82",
+    "onAccent": "#141216",
+    "title2": "#e977a8",
+    "a2": "#6CC4F2",
+    "a3": "#FCE072",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#f2aac9",
+      "#daecfa",
+      "#feedb7"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#342832",
+    "paper": "#130c12",
+    "ink": "#fff9fc",
+    "onPaper": "#fff9fc",
+    "ink2": "#ccc5ca",
+    "accent": "#FF6BA6",
+    "onAccent": "#141216",
+    "title2": "#ff97c1",
+    "a2": "#7DD3FC",
+    "a3": "#6EE7B7",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#5b2940",
+      "#150D14",
+      "#28313e"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "rococo",
+  "name": "Rococo",
+  "group": "Royal",
+  "modes": {
+   "light": {
+    "card": "#d1c5c8",
+    "paper": "#fdfcf9",
+    "ink": "#2b1a22",
+    "onPaper": "#2b1a22",
+    "ink2": "#55454c",
+    "accent": "#C93B5B",
+    "onAccent": "#fdfcf9",
+    "title2": "#8d2940",
+    "a2": "#CFA349",
+    "a3": "#ED9AB0",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e7a9b3",
+      "#f1e3c8",
+      "#f5c9d1"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#33272c",
+    "paper": "#120b0e",
+    "ink": "#fcf8f2",
+    "onPaper": "#fcf8f2",
+    "ink2": "#cac4c1",
+    "accent": "#E85676",
+    "onAccent": "#141216",
+    "title2": "#ef899f",
+    "a2": "#F5B3C4",
+    "a3": "#B8DED3",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#54222f",
+      "#140C10",
+      "#3d2a30"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "regencycore",
+  "name": "Regencycore",
+  "group": "Royal",
+  "modes": {
+   "light": {
+    "card": "#c4c7ca",
+    "paper": "#fdfcf9",
+    "ink": "#241f26",
+    "onPaper": "#241f26",
+    "ink2": "#4c494f",
+    "accent": "#6387B0",
+    "onAccent": "#141216",
+    "title2": "#92abc8",
+    "a2": "#D46E84",
+    "a3": "#C9A45C",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#bbc9d7",
+      "#f1d6d7",
+      "#e2cea8"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2a2c36",
+    "paper": "#0d0e14",
+    "ink": "#fbf8f3",
+    "onPaper": "#fbf8f3",
+    "ink2": "#c7c5c4",
+    "accent": "#8EB3DB",
+    "onAccent": "#141216",
+    "title2": "#b0cae6",
+    "a2": "#CCA4CF",
+    "a3": "#E8879B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#354252",
+      "#0F1117",
+      "#312b38"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "princesscore",
+  "name": "Princesscore",
+  "group": "Royal",
+  "modes": {
+   "light": {
+    "card": "#c4c9cd",
+    "paper": "#fdfcf9",
+    "ink": "#1f2033",
+    "onPaper": "#1f2033",
+    "ink2": "#484a5a",
+    "accent": "#5A96D4",
+    "onAccent": "#1F2033",
+    "title2": "#8cb6e1",
+    "a2": "#DE688B",
+    "a3": "#E0B252",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#b7cfec",
+      "#f3d5e1",
+      "#edd6a8"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2a2c3c",
+    "paper": "#0d0e18",
+    "ink": "#faf9fd",
+    "onPaper": "#faf9fd",
+    "ink2": "#c6c6cd",
+    "accent": "#7AB3ED",
+    "onAccent": "#141216",
+    "title2": "#a2caf2",
+    "a2": "#F084A4",
+    "a3": "#F0C66B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#2e415b",
+      "#0E101C",
+      "#372534"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "dark-royalcore",
+  "name": "Dark Royalcore",
+  "group": "Royal",
+  "modes": {
+   "dark": {
+    "card": "#2a262d",
+    "paper": "#0d0a0f",
+    "ink": "#f3efea",
+    "onPaper": "#f3efea",
+    "ink2": "#c1bdbb",
+    "accent": "#991B36",
+    "onAccent": "#fdfcf9",
+    "title2": "#6b1326",
+    "a2": "#C2647A",
+    "a3": "#D4964A",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#38111b",
+      "#0E0C10",
+      "#2e1c23"
+     ]
+    }
+   },
+   "light": {
+    "card": "#cdc2c5",
+    "paper": "#fdfcf9",
+    "ink": "#0e0c10",
+    "onPaper": "#0e0c10",
+    "ink2": "#3e3a3d",
+    "accent": "#991B36",
+    "onAccent": "#fdfcf9",
+    "title2": "#6b1326",
+    "a2": "#A84A60",
+    "a3": "#5D616E",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#ce98a5",
+      "#e1c8d0",
+      "#a9aab2"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "balletcore",
+  "name": "Balletcore",
+  "group": "Ballet",
+  "modes": {
+   "light": {
+    "card": "#cdc5c7",
+    "paper": "#fdfcf9",
+    "ink": "#2e2226",
+    "onPaper": "#2e2226",
+    "ink2": "#564b4e",
+    "accent": "#C96E83",
+    "onAccent": "#141216",
+    "title2": "#d99aa8",
+    "a2": "#C99E70",
+    "a3": "#E8A9B8",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e5bdc5",
+      "#eee1d3",
+      "#f1d0d6"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#312a2c",
+    "paper": "#110d0e",
+    "ink": "#faf7f4",
+    "onPaper": "#faf7f4",
+    "ink2": "#c8c4c2",
+    "accent": "#DF8398",
+    "onAccent": "#141216",
+    "title2": "#e9a8b7",
+    "a2": "#F0B8C5",
+    "a3": "#92B5A5",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#51323a",
+      "#140F11",
+      "#3c2d31"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "dark-balletcore",
+  "name": "Dark Balletcore",
+  "group": "Ballet",
+  "modes": {
+   "dark": {
+    "card": "#29272c",
+    "paper": "#0c0b0e",
+    "ink": "#f4f2f5",
+    "onPaper": "#f4f2f5",
+    "ink2": "#c1bfc3",
+    "accent": "#9E1933",
+    "onAccent": "#fdfcf9",
+    "title2": "#6f1224",
+    "a2": "#C76B82",
+    "a3": "#8E8A99",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#39101a",
+      "#0D0C0F",
+      "#2e1d24"
+     ]
+    }
+   },
+   "light": {
+    "card": "#cdc2c5",
+    "paper": "#fdfcf9",
+    "ink": "#0d0c0f",
+    "onPaper": "#0d0c0f",
+    "ink2": "#3d3a3d",
+    "accent": "#9E1933",
+    "onAccent": "#fdfcf9",
+    "title2": "#6f1224",
+    "a2": "#B8566E",
+    "a3": "#5E5A66",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#d097a4",
+      "#e5ccd4",
+      "#a9a7ae"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "tulle-maximalism",
+  "name": "Tulle Maximalism",
+  "group": "Ballet",
+  "modes": {
+   "light": {
+    "card": "#ccc2c5",
+    "paper": "#fdfcf9",
+    "ink": "#2a1b22",
+    "onPaper": "#2a1b22",
+    "ink2": "#53454b",
+    "accent": "#c54968",
+    "onAccent": "#fdfcf9",
+    "title2": "#8a3349",
+    "a2": "#D9B26F",
+    "a3": "#EDA1B5",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e5afba",
+      "#f4e7d4",
+      "#f5cdd5"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#33282c",
+    "paper": "#120c0e",
+    "ink": "#fdf9f5",
+    "onPaper": "#fdf9f5",
+    "ink2": "#cbc5c3",
+    "accent": "#E05C7E",
+    "onAccent": "#141216",
+    "title2": "#e98da5",
+    "a2": "#F4B2C4",
+    "a3": "#D4E9F7",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#512531",
+      "#140D10",
+      "#3c2b30"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "vintage-coquette",
+  "name": "Vintage Coquette",
+  "group": "Coquette",
+  "modes": {
+   "light": {
+    "card": "#d1c2c3",
+    "paper": "#FFFDFB",
+    "ink": "#2b181e",
+    "onPaper": "#2b181e",
+    "ink2": "#554347",
+    "accent": "#C92A42",
+    "onAccent": "#fdfcf9",
+    "title2": "#8d1d2e",
+    "a2": "#E87A96",
+    "a3": "#CFA35B",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e59fa6",
+      "#f6d6d8",
+      "#e5cca5"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#33272b",
+    "paper": "#120b0e",
+    "ink": "#faf4ee",
+    "onPaper": "#faf4ee",
+    "ink2": "#c8c1bd",
+    "accent": "#d33a51",
+    "onAccent": "#fdfcf9",
+    "title2": "#942939",
+    "a2": "#F092AA",
+    "a3": "#84D4CD",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#4d1a23",
+      "#140C0F",
+      "#3c242b"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "dollette",
+  "name": "Dollette",
+  "group": "Coquette",
+  "modes": {
+   "light": {
+    "card": "#cdc6c8",
+    "paper": "#fdfcf9",
+    "ink": "#3a262d",
+    "onPaper": "#3a262d",
+    "ink2": "#5f4e54",
+    "accent": "#D87B94",
+    "onAccent": "#3A262D",
+    "title2": "#e4a3b4",
+    "a2": "#D4B475",
+    "a3": "#F2AEC1",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#edc5cf",
+      "#f3e9d8",
+      "#f8d5dd"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#362b30",
+    "paper": "#140e11",
+    "ink": "#fdfbf9",
+    "onPaper": "#fdfbf9",
+    "ink2": "#cbc7c7",
+    "accent": "#E88FA7",
+    "onAccent": "#141216",
+    "title2": "#efb1c1",
+    "a2": "#F5BCCB",
+    "a3": "#C2DDF0",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#563740",
+      "#181114",
+      "#403035"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "visual-kei",
+  "name": "Visual Kei",
+  "group": "Glam",
+  "modes": {
+   "dark": {
+    "card": "#362e43",
+    "paper": "#140f1c",
+    "ink": "#f4eff8",
+    "onPaper": "#f4eff8",
+    "ink2": "#c5bfcb",
+    "accent": "#C81D4E",
+    "onAccent": "#fdfcf9",
+    "title2": "#8c1437",
+    "a2": "#4C6EF5",
+    "a3": "#845EF7",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#420d20",
+      "#08060C",
+      "#141936"
+     ]
+    }
+   },
+   "light": {
+    "card": "#d1c2c6",
+    "paper": "#fdfcf9",
+    "ink": "#08060c",
+    "onPaper": "#08060c",
+    "ink2": "#3a353b",
+    "accent": "#C81D4E",
+    "onAccent": "#fdfcf9",
+    "title2": "#8c1437",
+    "a2": "#4C6EF5",
+    "a3": "#845EF7",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e49ab2",
+      "#cdd3fa",
+      "#beaaf9"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "mcbling",
+  "name": "McBling",
+  "group": "Glam",
+  "modes": {
+   "light": {
+    "card": "#d5c2cc",
+    "paper": "#fdfcf9",
+    "ink": "#2b0d1e",
+    "onPaper": "#2b0d1e",
+    "ink2": "#563a4a",
+    "accent": "#FF1493",
+    "onAccent": "#2B0D1E",
+    "title2": "#ff5bb3",
+    "a2": "#FF69B4",
+    "a3": "#3B6CB7",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#ff94cd",
+      "#ffcee6",
+      "#9daed7"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2f2029",
+    "paper": "#10070c",
+    "ink": "#fff5fa",
+    "onPaper": "#fff5fa",
+    "ink2": "#cbc0c6",
+    "accent": "#FF2A9D",
+    "onAccent": "#141216",
+    "title2": "#ff6aba",
+    "a2": "#F2C45A",
+    "a3": "#F2C45A",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#581238",
+      "#11070D",
+      "#3a291b"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "disco",
+  "name": "Disco",
+  "group": "Glam",
+  "modes": {
+   "dark": {
+    "card": "#383343",
+    "paper": "#15121c",
+    "ink": "#f9f5eb",
+    "onPaper": "#f9f5eb",
+    "ink2": "#c9c5c1",
+    "accent": "#C81D4E",
+    "onAccent": "#fdfcf9",
+    "title2": "#8c1437",
+    "a2": "#D946EF",
+    "a3": "#3B82F6",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#420e1f",
+      "#08070B",
+      "#2e1234"
+     ]
+    }
+   },
+   "light": {
+    "card": "#c9c5bd",
+    "paper": "#fdfcf9",
+    "ink": "#0e0c12",
+    "onPaper": "#0e0c12",
+    "ink2": "#3d3a3d",
+    "accent": "#D4A237",
+    "onAccent": "#0E0C12",
+    "title2": "#e1be73",
+    "a2": "#C81D4E",
+    "a3": "#C81D4E",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e9d19d",
+      "#ecbec0",
+      "#e0889a"
+     ]
+    }
+   }
+  },
+  "native": "dark"
+ },
+ {
+  "id": "mob-wife",
+  "name": "Mob Wife",
+  "group": "Glam",
+  "modes": {
+   "light": {
+    "card": "#d1c4ca",
+    "paper": "#fdfcf9",
+    "ink": "#1d1418",
+    "onPaper": "#1d1418",
+    "ink2": "#4a4045",
+    "accent": "#d52a78",
+    "onAccent": "#fdfcf9",
+    "title2": "#951d54",
+    "a2": "#B81D38",
+    "a3": "#D99636",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#eca1bf",
+      "#ecc1c4",
+      "#ebc794"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#30252a",
+    "paper": "#110a0d",
+    "ink": "#fdf8f2",
+    "onPaper": "#fdf8f2",
+    "ink2": "#cac3c0",
+    "accent": "#FF4D9E",
+    "onAccent": "#141216",
+    "title2": "#ff82bb",
+    "a2": "#E63553",
+    "a3": "#F2BE54",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#591f3a",
+      "#120B0F",
+      "#38131b"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "dark-academia",
+  "name": "Dark Academia",
+  "group": "Academy",
+  "modes": {
+   "light": {
+    "card": "#d0c6c5",
+    "paper": "#FFFDF9",
+    "ink": "#231d1a",
+    "onPaper": "#231d1a",
+    "ink2": "#4e4745",
+    "accent": "#8F2D36",
+    "onAccent": "#fdfcf9",
+    "title2": "#642026",
+    "a2": "#C49645",
+    "a3": "#D48790",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#cda2a1",
+      "#eddec4",
+      "#e7bfbf"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#2e2a28",
+    "paper": "#0f0d0c",
+    "ink": "#faf6ee",
+    "onPaper": "#faf6ee",
+    "ink2": "#c7c3bd",
+    "accent": "#C74A56",
+    "onAccent": "#fdfcf9",
+    "title2": "#8b343c",
+    "a2": "#5E8A74",
+    "a3": "#E39BA3",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#482124",
+      "#120F0E",
+      "#202520"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "cybercore",
+  "name": "Cybercore",
+  "group": "Avant",
+  "modes": {
+   "light": {
+    "card": "#bdc7cc",
+    "paper": "#fdfcf9",
+    "ink": "#0f172a",
+    "onPaper": "#0f172a",
+    "ink2": "#3b4353",
+    "accent": "#0284C7",
+    "onAccent": "#141216",
+    "title2": "#4ea9d8",
+    "a2": "#DB2777",
+    "a3": "#16A34A",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#8ec7e6",
+      "#eec4db",
+      "#85cea3"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#242a38",
+    "paper": "#090d15",
+    "ink": "#f4f8fc",
+    "onPaper": "#f4f8fc",
+    "ink2": "#c0c5cb",
+    "accent": "#38BDF8",
+    "onAccent": "#141216",
+    "title2": "#74d1fa",
+    "a2": "#F43F5E",
+    "a3": "#EC4899",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#17425a",
+      "#090D16",
+      "#331623"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "western",
+  "name": "Western",
+  "group": "Avant",
+  "modes": {
+   "light": {
+    "card": "#cdc5bf",
+    "paper": "#FFFDF9",
+    "ink": "#241b16",
+    "onPaper": "#241b16",
+    "ink2": "#4e4640",
+    "accent": "#9E4A2B",
+    "onAccent": "#fdfcf9",
+    "title2": "#6f341e",
+    "a2": "#C43832",
+    "a3": "#3E8989",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#d3ae9d",
+      "#edc7c0",
+      "#9cc0bc"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#332b28",
+    "paper": "#120e0c",
+    "ink": "#faf6ef",
+    "onPaper": "#faf6ef",
+    "ink2": "#c8c3bd",
+    "accent": "#E6534C",
+    "onAccent": "#141216",
+    "title2": "#ee8782",
+    "a2": "#57B5B5",
+    "a3": "#D97854",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#532421",
+      "#14100E",
+      "#202e2c"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ },
+ {
+  "id": "avant-garde",
+  "name": "Avant-Garde",
+  "group": "Avant",
+  "modes": {
+   "light": {
+    "card": "#d1c5c5",
+    "paper": "#fdfcf9",
+    "ink": "#141414",
+    "onPaper": "#141414",
+    "ink2": "#434040",
+    "accent": "#C83E32",
+    "onAccent": "#fdfcf9",
+    "title2": "#8c2b23",
+    "a2": "#D99B38",
+    "a3": "#2D5582",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#e2a69d",
+      "#eddcbe",
+      "#91a3b6"
+     ]
+    }
+   },
+   "dark": {
+    "card": "#292929",
+    "paper": "#0c0c0c",
+    "ink": "#f4f1ea",
+    "onPaper": "#f4f1ea",
+    "ink2": "#c1bfba",
+    "accent": "#E85346",
+    "onAccent": "#141216",
+    "title2": "#ef877e",
+    "a2": "#F0B048",
+    "a3": "#D4D2CC",
+    "wall": {
+     "kind": "fade",
+     "stops": [
+      "#4e211d",
+      "#0C0C0C",
+      "#352a17"
+     ]
+    }
+   }
+  },
+  "native": "light"
+ }
+]

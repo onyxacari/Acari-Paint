@@ -1,0 +1,11 @@
+node_modules
+dist
+download
+data
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.log
+.claude/
