@@ -6,7 +6,7 @@ I based it on Windows 98 because we all need that nostalgic feel, and at the bas
 
 ![Yellow and blue oil paint mixing into green](docs/mixing.gif)
 
-Everything works at that link, and I know that the repo just MAGICALLY appeared out of nowhere, but I first decided to make it myself and then put it on as a repo because I'm relatively new to programming. The rooms and shared Plaza might take just a minute to load :( But you don't need to really worry about it.
+Everything works at that link. I'm relatively new to programming, so if something breaks, open an issue and tell me. The rooms and shared Plaza might take just a minute to load :( But you don't need to really worry about it.
 
 ![The desktop, with Solitaire, a picture puzzle and the Idea Machine open](docs/desktop.png)
 
@@ -50,7 +50,7 @@ To work on it, run `npm run dev:server` and `npm run dev:client` in two terminal
 
 ### Just want the paint program?
 
-Download `Acari-Paint.html` from [Releases](https://github.com/onyxacari/Acari-Paint/releases) and double-click it. It works offline. Pushing a tag such as `v1.1.0` builds a new one and adds it there. Rooms and the shared Plaza still need a server. You can build the file yourself with `npm run build:file`.
+Download `Acari-Paint.html` from [Releases](https://github.com/onyxacari/Acari-Paint/releases) and double-click it. Painting works offline, and rooms and the shared Plaza work when you're online. Pushing a tag such as `v1.1.0` builds a new one and adds it there. You can build the file yourself with `npm run build:file`.
 
 ## Hosting it
 
