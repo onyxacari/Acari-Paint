@@ -10,6 +10,7 @@ import { go } from '../router.ts'
 import { todayLine } from '../daily.ts'
 import { Doc, newLayer } from '../../../shared/art/doc.ts'
 import { PICTURES, isLayered, openLayered, report, sorry } from './bring.ts'
+import { budget, pngSize } from './foreign.ts'
 import { framing } from './frame.ts'
 import { isExtra, isLake, likeLake, smile } from './sample.ts'
 import { type Art, freshArt, shelf } from './shelf.ts'
@@ -67,6 +68,8 @@ async function takePicture(f: File): Promise<string | null> {
     return null
   }
   try {
+    const claims = pngSize(new Uint8Array(await f.slice(0, 40).arrayBuffer()))
+    if (claims) budget()(...claims)
     const b = await createImageBitmap(f), k = Math.min(1, 4096 / Math.max(b.width, b.height)), w = Math.max(16, Math.round(b.width * k)), H = Math.max(16, Math.round(b.height * k)), c = h('canvas', { width: w, height: H }), x = c.getContext('2d')!
     x.imageSmoothingQuality = 'high'
     x.drawImage(b, 0, 0, w, H)

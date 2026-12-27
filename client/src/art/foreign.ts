@@ -8,6 +8,17 @@ export interface Sheet { name: string; on: boolean; opacity: number; blend: Blen
 export type Decode = (png: Uint8Array) => Promise<{ w: number; h: number; px: Uint8ClampedArray }>
 export class Refused extends Error {}
 const MAX = 30000 * 3000
+/** All the layers of one file together, in pixels, and how many there may be. Each pixel takes four bytes once it's open. */
+const TOTAL = 4e8, LAYERS = 2000
+export const HEAVY = 'There’s more in that file than a browser can hold. Join some of its layers together first, then try again.'
+/** Keeps count of the pixels a file asks for, before making room for them. A few bytes can ask for a lot. */
+export function budget(most = TOTAL) { return (w: number, h: number) => { const n = w * h; if (!(n >= 0) || n > MAX) throw new RangeError('bad size'); if ((most -= n) < 0) throw new Refused(HEAVY) } }
+/** The size a PNG says it is, read before anything unpacks it. */
+export function pngSize(b: Uint8Array): [number, number] | null {
+  if (b.length < 33 || ![137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => b[i] === v) || String.fromCharCode(...b.subarray(12, 16)) !== 'IHDR') return null
+  const v = new DataView(b.buffer, b.byteOffset, b.length)
+  return [v.getUint32(16), v.getUint32(20)]
+}
 
 /** Reads numbers from a file, largest digit first, and complains rather than running off the end. */
 export class Read {
@@ -70,11 +81,13 @@ const ADJUST = new Set(['levl', 'curv', 'brit', 'blnc', 'hue2', 'selc', 'mixr', 
 export async function readPsd(b: Uint8Array): Promise<Opened> {
   const r = new Read(b)
   if (r.text(4) !== '8BPS') throw new Refused('That isn’t a Photoshop file.')
-  const big = r.u16() === 2
+  const version = r.u16(), big = version === 2
+  if (version !== 1 && !big) throw new Refused('That isn’t a Photoshop file this can read.')
   r.take(6)
-  const chans = r.u16(), h = r.u32(), w = r.u32(), depth = r.u16(), mode = r.u16(), notes = new Set<string>()
+  const spend = budget(), chans = r.u16(), h = r.u32(), w = r.u32(), depth = r.u16(), mode = r.u16(), notes = new Set<string>()
   if (depth !== 8 && depth !== 16) throw new Refused(`That file has ${depth} bits per color. Save it as 8 or 16 first.`)
   if (![1, 3, 4].includes(mode)) throw new Refused(`That file’s colors are ${MODES[mode] ?? 'unusual'}. Convert it to RGB first.`)
+  if (chans < 1 || chans > 56) throw new RangeError('bad channels')
   if (!w || !h || w * h > MAX) throw new Refused('That picture is too large to open here.')
   if (mode === 4) notes.add('CMYK colors were converted, so they may look a little different.')
   if (depth === 16) notes.add('Colors were reduced from 16 to 8 bits.')
@@ -92,10 +105,14 @@ export async function readPsd(b: Uint8Array): Promise<Opened> {
   }
   async function read(q: Read) {
     const count = Math.abs(q.i16())
+    if (count > LAYERS) throw new Refused(HEAVY)
     interface Head { x0: number; y0: number; x1: number; y1: number; ch: [number, number][]; key: string; opacity: number; clip: boolean; alpha: boolean; on: boolean; name: string; section: number; mask: { x0: number; y0: number; x1: number; y1: number; out: number; off: boolean } | null; filled: number }
     const heads: Head[] = []
     for (let i = 0; i < count; i++) {
-      const y0 = q.i32(), x0 = q.i32(), y1 = q.i32(), x1 = q.i32(), ch = Array.from({ length: q.u16() }, () => [q.i16(), q.size(big)] as [number, number])
+      if (!q.left) throw new RangeError('file ends early')
+      const y0 = q.i32(), x0 = q.i32(), y1 = q.i32(), x1 = q.i32(), many = q.u16()
+      if (many > 56) throw new RangeError('bad layer')
+      const ch = Array.from({ length: many }, () => [q.i16(), q.size(big)] as [number, number])
       if (x1 < x0 || y1 < y0 || (x1 - x0) * (y1 - y0) > MAX) throw new RangeError('bad layer')
       q.take(4)
       const key = q.text(4), opacity = q.u8() / 255, clip = q.u8() > 0, flags = q.u8()
@@ -123,6 +140,8 @@ export async function readPsd(b: Uint8Array): Promise<Opened> {
       q.at = stop
       heads.push(head)
     }
+    // Everything is added up before any of it is unpacked.
+    for (const g of heads) if (!g.section) { spend(g.x1 - g.x0, g.y1 - g.y0); if (g.mask) spend((g.mask.x1 - g.mask.x0) / 4, g.mask.y1 - g.mask.y0) }
     // A group's own settings come after everything inside it, so work out what each layer sits in first.
     const groups: { on: boolean; opacity: number }[] = [], within: { on: boolean; opacity: number }[] = []
     for (let i = heads.length - 1; i >= 0; i--) {
@@ -173,8 +192,9 @@ export async function readPsd(b: Uint8Array): Promise<Opened> {
   r.at = end
   if (!layers.length) {
     // No layers inside: use the finished picture.
-    const how = r.u16(), planes = new Map<number, Uint8Array>(), wide = w * depth / 8, sizes = how === 1 ? Array.from({ length: h * chans }, () => big ? r.u32() : r.u16()) : null
-    for (let c = 0; c < chans; c++) {
+    // Only the colors themselves. Spare channels aren't part of the picture.
+    const how = r.u16(), use = Math.min(chans, mode === 1 ? 1 : mode === 4 ? 4 : 3), planes = new Map<number, Uint8Array>(), wide = w * depth / 8, sizes = how === 1 ? Array.from({ length: h * chans }, () => big ? r.u32() : r.u16()) : null
+    for (let c = 0; c < use; c++) {
       const raw = new Uint8Array(wide * h)
       if (sizes) for (let y = 0; y < h; y++) unpackRow(r.take(sizes[c * h + y]), raw.subarray(y * wide, (y + 1) * wide)); else raw.set(r.take(wide * h))
       planes.set(c, depth === 16 ? Uint8Array.from({ length: w * h }, (_, i) => raw[i * 2]) : raw)
@@ -201,10 +221,12 @@ const xml = (s: string) => s.replace(/[<>&"]/g, c => `&#${c.charCodeAt(0)};`).re
 export async function readOra(b: Uint8Array, decode: Decode): Promise<Opened> {
   const z = unzip(b), stack = z.get('stack.xml')
   if (!stack) throw new Refused('That isn’t an OpenRaster file.')
-  const text = new TextDecoder().decode(await stack()), notes = new Set<string>(), layers: Sheet[] = []
+  const raw = await stack()
+  if (raw.length > 4e6) throw new Refused(HEAVY)
+  const text = new TextDecoder().decode(raw), spend = budget(), notes = new Set<string>(), layers: Sheet[] = []
   const open: { on: boolean; opacity: number; x: number; y: number }[] = []
   let w = 0, h = 0
-  for (const m of text.matchAll(/<(\/?)(image|stack|layer)\b((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g)) {
+  for (const m of text.matchAll(/<(\/?)(image|stack|layer)\b((?:"[^"<]*"|'[^'<]*'|[^<>"'])*?)(\/?)>/g)) {
     const a = Object.fromEntries([...m[3].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(x => [x[1], unxml(x[2] ?? x[3])])), up = open[open.length - 1] ?? { on: true, opacity: 1, x: 0, y: 0 }
     const here = { on: a.visibility !== 'hidden' && up.on, opacity: Math.max(0, Math.min(1, +(a.opacity ?? 1))) * up.opacity, x: (Math.round(+a.x) || 0) + up.x, y: (Math.round(+a.y) || 0) + up.y }
     if (m[2] === 'image') { if (!m[1]) { w = Math.round(+a.w); h = Math.round(+a.h) } }
@@ -212,7 +234,10 @@ export async function readOra(b: Uint8Array, decode: Decode): Promise<Opened> {
     else if (a.src) {
       const f = z.get(a.src)
       if (!f) continue
-      const p = await decode(await f()), blend = UNSVG.get(a['composite-op'] ?? 'svg:src-over')
+      if (layers.length >= LAYERS) throw new Refused(HEAVY)
+      const png = await f(), size = pngSize(png)
+      if (size) spend(...size)
+      const p = await decode(png), blend = UNSVG.get(a['composite-op'] ?? 'svg:src-over')
       if (!blend) notes.add('A blend mode that isn’t available here was swapped for normal.')
       layers.unshift({ name: a.name || 'Layer', on: here.on, opacity: here.opacity, blend: blend ?? 'normal', clip: false, alpha: false, x: here.x, y: here.y, w: p.w, h: p.h, px: p.px })
     }

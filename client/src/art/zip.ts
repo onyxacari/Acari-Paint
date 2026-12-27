@@ -1,5 +1,7 @@
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0 })
 const crc = (b: Uint8Array) => { let c = 0xffffffff; for (const v of b) c = CRC[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0 }
+/** No single file inside another is ever this big when it's honest, and neither is everything together. */
+const ONE = 3e8, ALL = 1e9
 export async function unpress(b: Uint8Array, how: 'deflate' | 'deflate-raw', most = 1 << 30) {
   const r = new Blob([b as Uint8Array<ArrayBuffer>]).stream().pipeThrough(new DecompressionStream(how)).getReader(), parts: Uint8Array[] = []
   let n = 0
@@ -15,12 +17,14 @@ export function unzip(b: Uint8Array): Map<string, () => Promise<Uint8Array>> {
   let end = b.length - 22
   while (end >= 0 && end > b.length - 66000 && v.getUint32(end, true) !== 0x06054b50) end--
   if (end < 0 || v.getUint32(end, true) !== 0x06054b50) throw new Error('not a zip')
-  let at = v.getUint32(end + 16, true)
+  let at = v.getUint32(end + 16, true), spent = 0
   for (let n = v.getUint16(end + 10, true); n > 0; n--) {
     if (v.getUint32(at, true) !== 0x02014b50) break
     const how = v.getUint16(at + 10, true), size = v.getUint32(at + 20, true), full = v.getUint32(at + 24, true), name = v.getUint16(at + 28, true), from = v.getUint32(at + 42, true)
     out.set(new TextDecoder().decode(b.subarray(at + 46, at + 46 + name)), async () => {
       const s = from + 30 + v.getUint16(from + 26, true) + v.getUint16(from + 28, true), d = b.subarray(s, s + size)
+      // A small file can claim to hold a huge one, or hold the same one a thousand times.
+      if ((spent += how ? full : d.length) > ALL || full > ONE) throw new RangeError('too big')
       if (!how) return d
       if (how !== 8) throw new Error('unknown packing')
       return unpress(d, 'deflate-raw', full + 1)

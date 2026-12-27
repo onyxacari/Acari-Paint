@@ -2,22 +2,27 @@ import { type Brush, plain } from '../../../shared/art/brushes.ts'
 import { Doc } from '../../../shared/art/doc.ts'
 import { Stroke, picText } from '../../../shared/art/stroke.ts'
 import { Bytes, pack } from './files.ts'
-import { type Decode, Read, Refused, unpackRow } from './foreign.ts'
+import { type Decode, Read, Refused, budget, pngSize, unpackRow } from './foreign.ts'
 import { unzip } from './zip.ts'
 
 /** Brushes from other programs. Shapes come over exactly; how they behave is matched as closely as these brushes allow. */
 export interface Found { brushes: Brush[]; notes: string[] }
 const clamp = (v: number, lo: number, hi: number, or: number) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : or
 const TIP = 96, GRAIN = 128
+/** Tips in one file, and the pixels in all of them. */
+const MOST = 2000, TIPS = 2e8, WIDEST = 5000
 
 /** Fits a gray picture into a square, shrinking it if need be. 255 is full paint. */
 export function square(px: ArrayLike<number>, w: number, h: number, most = TIP, stretch = false) {
   const side = Math.max(w, h), n = Math.max(1, Math.min(most, side)), out = new Uint8Array(1 + n * n), kx = stretch ? w / n : side / n, ky = stretch ? h / n : side / n, ox = stretch ? 0 : (w - side) / 2, oy = stretch ? 0 : (h - side) / 2
+  if (side > 20000) throw new RangeError('bad tip')
   out[0] = n
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    let s = 0, c = 0
-    for (let Y = Math.floor(y * ky + oy); Y < Math.max(Math.floor(y * ky + oy) + 1, (y + 1) * ky + oy); Y++) for (let X = Math.floor(x * kx + ox); X < Math.max(Math.floor(x * kx + ox) + 1, (x + 1) * kx + ox); X++) { c++; if (X >= 0 && Y >= 0 && X < w && Y < h) s += px[Y * w + X] }
-    out[1 + y * n + x] = s / c
+    const x0 = Math.floor(x * kx + ox), y0 = Math.floor(y * ky + oy), x1 = Math.max(x0 + 1, Math.ceil((x + 1) * kx + ox)), y1 = Math.max(y0 + 1, Math.ceil((y + 1) * ky + oy))
+    let s = 0
+    // Outside the picture there's nothing to add up, and a long thin tip is mostly outside.
+    for (let Y = Math.max(0, y0); Y < Math.min(h, y1); Y++) for (let X = Math.max(0, x0); X < Math.min(w, x1); X++) s += px[Y * w + X]
+    out[1 + y * n + x] = s / ((x1 - x0) * (y1 - y0))
   }
   return picText(out)
 }
@@ -55,17 +60,18 @@ function settings(r: Read, deep = 0): { [k: string]: Value } {
   for (let i = 0; i < n; i++) { const k = key(); out[k] = value() }
   return out
 }
-function pixels(r: Read, end: number, small?: boolean) {
+function pixels(r: Read, end: number, spend: (w: number, h: number) => void, small?: boolean) {
   if (small) r.take(8)
   const y0 = r.i32(), x0 = r.i32(), y1 = r.i32(), x1 = r.i32(), depth = r.u16(), how = r.u8(), w = x1 - x0, h = y1 - y0
-  if (w < 1 || h < 1 || w > 10000 || h > 10000 || (depth !== 8 && depth !== 16)) throw new RangeError('bad tip')
+  if (w < 1 || h < 1 || w > WIDEST || h > WIDEST || (depth !== 8 && depth !== 16)) throw new RangeError('bad tip')
+  spend(w, h)
   const wide = w * depth / 8, raw = new Uint8Array(wide * h)
   if (how) { const sizes = Array.from({ length: h }, () => r.u16()); sizes.forEach((n, y) => unpackRow(r.take(n), raw.subarray(y * wide, (y + 1) * wide))) }
   else raw.set(r.take(Math.min(raw.length, end - r.at)))
   return { w, h, px: depth === 16 ? Uint8Array.from({ length: w * h }, (_, i) => raw[i * 2]) : raw }
 }
 export function readAbr(b: Uint8Array, set: string): Found {
-  const r = new Read(b), version = r.u16(), out: Brush[] = [], notes = new Set<string>()
+  const r = new Read(b), version = r.u16(), out: Brush[] = [], notes = new Set<string>(), spend = budget(TIPS)
   if (version === 1 || version === 2) {
     for (let n = r.u16(); n > 0 && r.left > 6; n--) {
       const type = r.u16(), end = r.u32() + r.at
@@ -73,7 +79,7 @@ export function readAbr(b: Uint8Array, set: string): Found {
         r.take(4)
         const spacing = r.u16() / 100
         if (type === 1) { const size = r.u16(), round = r.u16() / 100, angle = r.i16(), hard = r.u16() / 100; out.push(brush(set, `Round ${size}`, { size, spacing: clamp(spacing, 0.02, 4, 0.25), round: clamp(round, 0.05, 1, 1), angle: ((-angle % 180) + 180) % 180, hard: clamp(hard, 0, 1, 1), build: true, pFlow: 0.3 })) }
-        else if (type === 2) { const name = version === 2 ? r.wide() : ''; r.u8(); const p = pixels(r, end, true); out.push(brush(set, name || `Brush ${out.length + 1}`, { tip: 'picture', tipPic: square(p.px, p.w, p.h), size: Math.max(p.w, p.h), spacing: clamp(spacing, 0.02, 4, 0.25), build: true, pFlow: 0.3 })) }
+        else if (type === 2) { const name = version === 2 ? r.wide() : ''; r.u8(); const p = pixels(r, end, spend, true); out.push(brush(set, name || `Brush ${out.length + 1}`, { tip: 'picture', tipPic: square(p.px, p.w, p.h), size: Math.max(p.w, p.h), spacing: clamp(spacing, 0.02, 4, 0.25), build: true, pFlow: 0.3 })) }
       } catch { notes.add('Some brushes in that file were damaged and were skipped.') }
       r.at = Math.min(b.length, end)
     }
@@ -85,7 +91,7 @@ export function readAbr(b: Uint8Array, set: string): Found {
       const kind = r.text(4), len = r.u32(), end = r.at + len, block = new Read(b.subarray(r.at, Math.min(b.length, end)))
       if (kind === 'samp') while (block.left > 60) {
         const n = block.u32(), stop = block.at + n + (4 - n % 4) % 4, from = block.at
-        try { const key = block.text(block.u8()); block.at = from + (minor === 1 ? 47 : 301); tips.set(key.replace(/\0/g, ''), pixels(block, from + n)) } catch { notes.add('Some brushes in that file were damaged and were skipped.') }
+        try { const key = block.text(block.u8()); block.at = from + (minor === 1 ? 47 : 301); tips.set(key.replace(/\0/g, ''), pixels(block, from + n, spend)) } catch { notes.add('Some brushes in that file were damaged and were skipped.') }
         block.at = Math.min(block.b.length, stop)
       }
       else if (kind === 'desc') try { block.u32(); const l = settings(block).Brsh; if (Array.isArray(l)) presets = l } catch { notes.add('The settings in that file couldn’t be read, so the brushes have plain ones.') }
@@ -125,7 +131,7 @@ export function abr(list: Brush[]): Uint8Array<ArrayBuffer> {
 // ---- GIMP
 export function readGbr(b: Uint8Array, set: string, r = new Read(b)): Brush {
   const from = r.at, head = r.u32(), version = r.u32(), w = r.u32(), h = r.u32(), deep = r.u32()
-  if (version < 1 || version > 3 || head < 20 || w < 1 || h < 1 || w > 10000 || h > 10000 || (deep !== 1 && deep !== 4)) throw new Refused('That GIMP brush can’t be read.')
+  if (version < 1 || version > 3 || head < 20 || w < 1 || h < 1 || w > WIDEST || h > WIDEST || (deep !== 1 && deep !== 4)) throw new Refused('That GIMP brush can’t be read.')
   let spacing = 20
   if (version > 1) { if (r.text(4) !== 'GIMP') throw new Refused('That GIMP brush can’t be read.'); spacing = r.u32() }
   const name = new TextDecoder().decode(r.take(from + head - r.at)).replace(/\0.*$/s, ''), raw = r.take(w * h * deep), px = deep === 1 ? raw : Uint8Array.from({ length: w * h }, (_, i) => raw[i * 4 + 3] * (1 - (raw[i * 4] + raw[i * 4 + 1] + raw[i * 4 + 2]) / 1100))
@@ -159,12 +165,14 @@ export function plist(b: Uint8Array): unknown {
   const v = new DataView(b.buffer, b.byteOffset, b.length), t = b.length - 32, width = b[t + 6], ref = b[t + 7], count = v.getUint32(t + 12), top = v.getUint32(t + 20), table = v.getUint32(t + 28), seen = new Map<number, unknown>()
   const int = (at: number, n: number) => { let x = 0; for (let i = 0; i < n; i++) x = x * 256 + b[at + i]; return x }
   const get = (i: number, deep = 0): unknown => {
-    if (i >= count || deep > 60) throw new RangeError('bad plist')
+    if (!(i >= 0 && i < count) || deep > 60) throw new RangeError('bad plist')
     if (seen.has(i)) return seen.get(i)
     let at = int(table + i * width, width)
     const m = b[at++], kind = m >> 4
     let n = m & 15
     if (n === 15 && kind > 3) { const k = 1 << (b[at++] & 15); n = int(at, k); at += k }
+    // Every item takes at least a byte, so a list can't be longer than the file.
+    if (!(n <= b.length)) throw new RangeError('bad plist')
     let out: unknown = null
     if (m === 8 || m === 9) out = m === 9
     else if (kind === 1) out = int(at, 1 << n)
@@ -201,8 +209,9 @@ async function readProcreate(b: Uint8Array, set: string, decode: Decode): Promis
 /** Reads any kind of brush file it knows, going by what's inside as well as the name. */
 export async function readBrushes(file: string, b: Uint8Array, decode: Decode): Promise<Found> {
   const ext = /\.(\w+)$/.exec(file)?.[1].toLowerCase() ?? '', name = file.replace(/\.\w+$/, '').slice(0, 30) || 'Imported'
-  const png = async (d: Uint8Array, as: string, set: string) => { const p = await decode(d), clear = p.px.some((v, i) => i % 4 === 3 && v < 250); return brush(set, as, { tip: 'picture', tipPic: square(gray(p, (l, a) => clear ? a * 255 : 255 - l), p.w, p.h), size: Math.max(p.w, p.h), spacing: 0.15, build: true, pFlow: 0.3 }) }
+  const png = async (d: Uint8Array, as: string, set: string) => { const s = pngSize(d); if (s && Math.max(...s) > 20000) throw new RangeError('bad tip'); const p = await decode(d), clear = p.px.some((v, i) => i % 4 === 3 && v < 250); return brush(set, as, { tip: 'picture', tipPic: square(gray(p, (l, a) => clear ? a * 255 : 255 - l), p.w, p.h), size: Math.max(p.w, p.h), spacing: 0.15, build: true, pFlow: 0.3 }) }
   let out: Found
+  if (b.length > 4e8) throw new Refused('That brush file is too big to open here.')
   if (ext === 'abr') out = readAbr(b, name)
   else if (ext === 'gbr') out = { brushes: [readGbr(b, name)], notes: [] }
   else if (ext === 'gih') out = readGih(b, name)
@@ -212,6 +221,7 @@ export async function readBrushes(file: string, b: Uint8Array, decode: Decode): 
     out = { brushes: [], notes: [] }
     for (const [path, f] of unzip(b)) {
       const e = /\.(gbr|gih|abr|myb|png)$/i.exec(path)?.[1].toLowerCase(), as = path.split('/').pop()!.replace(/\.\w+$/, '')
+      if (out.brushes.length >= MOST) { out.notes.push(`Only the first ${MOST} brushes were brought over.`); break }
       if (!e || (e === 'png' && !/^brushes\//.test(path))) continue
       try { const d = await f(); if (e === 'png') out.brushes.push(await png(d, as, name)); else { const x = await readBrushes(path.split('/').pop()!, d, decode); x.brushes.forEach(q => { q.set = name }); out.brushes.push(...x.brushes); out.notes.push(...x.notes) } } catch { out.notes.push('Some brushes in that file couldn’t be read and were skipped.') }
     }
