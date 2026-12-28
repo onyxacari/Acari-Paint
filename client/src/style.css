@@ -566,8 +566,6 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 20px; border: 0; bord
 .hint.plain::before { display: none }
 .toasts { position: fixed; right: 6px; bottom: calc(max(22px, var(--tap)) + 12px + env(safe-area-inset-bottom)); z-index: 1050; display: grid; justify-items: end; gap: 4px; pointer-events: none; max-width: calc(100vw - 12px) }
 :root:has(.transport) .toasts { bottom: calc(max(22px, var(--tap)) * 2 + 24px + env(safe-area-inset-bottom)) }
-.toast { display: flex; align-items: center; gap: 10px; padding: 5px 8px }
-.toast button { pointer-events: auto; min-height: var(--tap); margin: -5px -8px -5px 0; padding: 0 8px; border: 0; background: none; text-decoration: underline }
 .offline { position: fixed; z-index: 1000; inset: 0 0 auto; padding: 1px 8px; text-align: center; background: #ffffe1; color: #000; border-bottom: 1px solid #000; transform: translateY(-110%); pointer-events: none }
 .offline.on { transform: none }
 /* The page moves down for it, so no button ends up underneath. */
@@ -860,3 +858,101 @@ dl.keys { display: grid; grid-template-columns: max-content 1fr; gap: 5px 12px; 
 .huebars input { width: 100% }
 .verdict { min-height: 42px }
 @media (max-width: 760PX) { :root[data-w=slim] .win.gadget:is(.ideas, .timer, .match) { width: calc(100% - 8px) } }
+
+/* Little nine by nine pictures */
+.sprite { display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle }
+.sprite svg { display: block; width: 100%; height: 100% }
+.sprite, .art.own { filter: drop-shadow(.5px .5px 0 rgba(0, 0, 0, .55)) }
+.sprite.large { width: 36px; height: 36px }
+.sprite.huge { width: 90px; height: 90px }
+.shortcut .art.own { padding: 2px }
+.start .art.own { padding: 1px }
+
+/* Messages come up as small windows */
+.toast { display: block; width: max-content; max-width: min(290px, calc(100vw - 12px)); padding: 2px; background: var(--card); color: var(--ink); border: 0; box-shadow: var(--frame); pointer-events: auto }
+.toast > .bar { margin: 0 }
+.bar .sprite, .toy > .bar .art { padding: 1px; background: #fff; filter: none }
+.toast .t { display: flex; align-items: center; gap: 4px }
+.says { display: grid; gap: 8px; padding: 9px 10px }
+.toast .says .btn { justify-self: end; min-width: 60px; min-height: var(--tap); margin: 0; padding: 0 10px; border: 0; background: var(--card); text-decoration: none; box-shadow: var(--up) }
+.toast .says .btn:active { box-shadow: var(--down) }
+
+/* On the desktop, under the windows */
+.layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+.layer > div { position: absolute; inset: 0 }
+.sticker { position: absolute; width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; pointer-events: auto; touch-action: none; filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff) drop-shadow(1px 1px rgba(0, 0, 0, .5)) }
+.sticker svg { display: block; width: 100%; height: 100% }
+.sticker:focus-visible { outline: 1px dotted #fff }
+.light { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+.light[data-kind=candle] { background: radial-gradient(circle at 60% 60%, rgba(255, 170, 60, .34), rgba(40, 10, 0, .35) 45%, rgba(0, 0, 0, .72)) }
+.light[data-kind=party] { background: rgba(0, 0, 0, .55) }
+.light i { position: absolute; width: 54px; height: 54px; border-radius: 50%; opacity: .6; animation: sweep 14s calc(var(--n) * -1.3s) linear infinite alternate }
+@keyframes sweep { from { translate: -120px -40px } to { translate: 120px 40px } }
+.awaymsg { position: absolute; right: 12px; bottom: 12px; max-width: min(300px, 60%); padding: 8px 10px; background: var(--paper); color: var(--on-paper); box-shadow: var(--field), 2px 2px 0 rgba(0, 0, 0, .4) }
+.trail { position: fixed; z-index: 3; width: 13px; height: 13px; pointer-events: none; animation: fall .9s steps(9) forwards }
+@keyframes fall { to { translate: 0 34px; opacity: 0 } }
+
+/* Each color scheme's own program */
+.win.toy { width: 250px }
+.win.toy-beat { width: 256px }
+.toybody { display: grid; gap: 8px; padding: 9px }
+.toybody > .pixels { width: 100%; image-rendering: pixelated; box-shadow: var(--field); padding: 2px }
+.tank { cursor: pointer }
+.toybody textarea, .toybody input[type=text] { width: 100% }
+.wick { display: grid; place-items: center; padding: 8px; background: var(--paper); box-shadow: var(--field) }
+.wick canvas { width: 144px; image-rendering: pixelated }
+.huge[data-on] { animation: spin 3s steps(8) infinite }
+@keyframes spin { 50% { scale: -1 1 } }
+.wire { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; gap: 8px }
+.wire .sprite { width: 36px; height: 36px }
+.wire i { height: 3px; background: repeating-linear-gradient(90deg, var(--lo) 0 4px, transparent 4px 8px) }
+.wire[data-on] i { background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 8px) 0 0 / 200% 100%; animation: wire 1s steps(8) infinite }
+@keyframes wire { to { background-position: -16px 0 } }
+.log, .guests, .lines-of { height: 92px; margin: 0; padding: 5px 7px; overflow-y: auto; list-style: none; background: var(--paper); color: var(--on-paper); box-shadow: var(--field) }
+.guests li + li { margin-top: 7px }
+.lines-of { padding: 2px }
+.lines-of button { width: 100%; min-height: var(--tap); padding: 2px 5px; border: 0; background: none; color: inherit; text-align: left }
+.lines-of button:is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent) }
+.meter { height: 12px; padding: 2px; box-shadow: var(--thin-down) }
+.meter i { display: block; width: 0; height: 100%; background: var(--accent) }
+.sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px }
+.sheet .btn { height: 52px; display: grid; place-items: center; background: #8a8f98 }
+.card { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 142px; padding: 14px; text-align: center; background: var(--paper); color: var(--on-paper); box-shadow: var(--field) }
+.pads { display: grid; grid-template-columns: 34px repeat(8, 1fr); align-items: center; gap: 3px }
+.pad { height: 22px; min-height: 0; min-width: 0; padding: 0; border: 0; background: var(--card); box-shadow: var(--up) }
+.pad:nth-child(9n + 6), .pad:nth-child(9n + 2) { margin-left: 1px }
+.pad[aria-pressed=true] { background: var(--accent); box-shadow: var(--down) }
+.pad[data-now] { outline: 1px solid var(--ink) }
+.toybody input[type=range] { flex: 1; min-width: 0 }
+.bed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+.pot { position: relative; height: 64px; display: grid; justify-items: center; align-items: end; padding: 0 0 20px; border: 0; background: var(--paper); box-shadow: var(--field) }
+.pot::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 28px; height: 15px; translate: -50%; background: #b5532c; border: 1px solid #000; clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%) }
+.pot[data-stage='0'] .sprite { width: 5px; height: 5px }
+.pot[data-stage='1'] .sprite { width: 13px; height: 13px }
+.pot[data-stage='2'] .sprite { width: 21px; height: 21px }
+.pot[data-stage='3'] .sprite { width: 34px; height: 34px }
+.hits { display: flex; align-items: center; gap: 8px }
+
+/* Starting up */
+.boot { position: fixed; inset: 0; z-index: 1900; background: #000; color: #c0c0c0; cursor: none }
+.post { margin: 0; padding: 14px 16px; font: inherit; line-height: 17px; white-space: pre-wrap }
+.splash { display: none; position: absolute; inset: 0; place-content: center; justify-items: center; gap: 8px; padding: 16px; text-align: center; background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--accent) 60%, #000), #000 75%); color: #fff }
+.boot[data-at=splash] .splash { display: grid }
+.boot[data-at=splash] .post { display: none }
+.bootart { display: grid; place-items: center; height: 126px }
+.bootart > svg { width: 126px; height: 126px }
+.bootname { font-size: 36px; line-height: 40px }
+.bootname b { margin-left: 8px }
+.boottag { min-height: 16px; color: #ffe27a }
+.bootbar { width: min(220px, 70vw); height: 14px; margin-top: 14px; padding: 2px; overflow: hidden; border: 1px solid #c0c0c0 }
+.bootbar i { display: block; width: 32px; height: 100%; background: repeating-linear-gradient(90deg, var(--a3) 0 8px, transparent 8px 10px); animation: bootbar 1.5s steps(20) infinite }
+@keyframes bootbar { from { translate: -34px } to { translate: 222px } }
+.bootline { min-height: 16px }
+.skip { position: absolute; right: 12px; bottom: 10px; color: #808080 }
+.boot.mac { background: #b8b8b8 }
+.boot.mac .splash { background: #b8b8b8; color: #000 }
+.boot.mac .bootname { font-size: 24px }
+.boot.mac .skip { color: #505050 }
+.boot.mac .bootbar { border-color: #000; background: #fff }
+.boot.mac .bootbar i { background: #6666cc }
+@media (prefers-reduced-motion: reduce) { .bootbar i, .light i, .huge[data-on], .wire[data-on] i { animation: none } }

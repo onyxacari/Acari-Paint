@@ -1,3 +1,4 @@
+import { oops, say, trouble } from './manner.ts'
 import { type Packed, STAMP_AREA, STAMP_SIDE, cutPaper, inked, packStamp } from '../../shared/art/retro.ts'
 import { shelf } from './art/shelf.ts'
 import { fill, h, modal, toast } from './dom.ts'
@@ -38,7 +39,7 @@ export const stamps = {
     x.imageSmoothingQuality = 'high'
     x.drawImage(a, b.x0, b.y0, bw, bh, 0, 0, c.width, c.height)
     const s: Stamp = { key: `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, w: c.width, h: c.height, px: x.getImageData(0, 0, c.width, c.height).data, at: Date.now() }, { key, ...rest } = s
-    try { await shelf.keep(HOME, key, rest) } catch { toast('There’s no room left to keep that stamp. It works until you close this page.') }
+    try { await shelf.keep(HOME, key, rest) } catch { toast(oops('There’s no room left to keep that stamp. It works until you close this page.')) }
     ;(await load()).unshift(s)
     changed()
     return s
@@ -91,11 +92,11 @@ export function stampShelf(o: StampHost) {
   async function make() {
     const t = o.take()
     const s = t && await stamps.add('My stamp', t.px, t.w, t.h, t.paper)
-    if (!s) return void toast('There’s nothing there to make a stamp from. Draw something first.')
+    if (!s) return void toast(oops('There’s nothing there to make a stamp from. Draw something first.'))
     o.use(s)
-    toast('Saved as a stamp.', ['Rename', () => rename(s)])
+    toast(say('stamp'), ['Rename', () => rename(s)])
   }
-  const load = () => { const i = h('input', { type: 'file', accept: 'image/*' }); i.onchange = async () => { const f = i.files?.[0]; if (!f) return; try { const b = await createImageBitmap(f), c = h('canvas', { width: b.width, height: b.height }), x = c.getContext('2d')!; x.drawImage(b, 0, 0); const s = await stamps.add(f.name.replace(/\.\w+$/, '').slice(0, 30), x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (s) o.use(s) } catch { toast('That file isn’t a picture this browser can open.') } }; i.click() }
+  const load = () => { const i = h('input', { type: 'file', accept: 'image/*' }); i.onchange = async () => { const f = i.files?.[0]; if (!f) return; try { const b = await createImageBitmap(f), c = h('canvas', { width: b.width, height: b.height }), x = c.getContext('2d')!; x.drawImage(b, 0, 0); const s = await stamps.add(f.name.replace(/\.\w+$/, '').slice(0, 30), x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (s) o.use(s) } catch { toast(trouble('badpic')) } }; i.click() }
   const again = () => void show()
   addEventListener('wp-stamps', again)
   return { el: h('div', { class: 'stampane' }, h('div', { class: 'row tight' }, h('button', { type: 'button', class: 'btn', title: o.hint, onclick: () => void make() }, 'Make a stamp'), h('button', { type: 'button', class: 'btn', onclick: load }, 'Open...')), list, h('p', { class: 'muted' }, o.hint)), show, make, close() { removeEventListener('wp-stamps', again) } }

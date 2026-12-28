@@ -1,3 +1,4 @@
+import { oops } from '../manner.ts'
 import { download, fill, h, modal, store, toast } from '../dom.ts'
 import { dropMenu } from '../menubar.ts'
 import { BRUSHES, type Brush, type Grain, type Tip, plain } from '../../../shared/art/brushes.ts'
@@ -28,7 +29,7 @@ const mine = () => { if (!custom) { try { custom = (JSON.parse(store.get('art-br
 function keepMine() {
   const text = JSON.stringify(custom)
   store.set('art-brushes', text)
-  if (store.get('art-brushes') !== text) toast('There’s no room left to keep those brushes. They’ll work until you close this page.')
+  if (store.get('art-brushes') !== text) toast(oops('There’s no room left to keep those brushes. They’ll work until you close this page.'))
 }
 export const allBrushes = () => [...BRUSHES, ...mine()]
 export const brushOf = (id: string) => allBrushes().find(b => b.id === id) ?? BRUSHES[0]

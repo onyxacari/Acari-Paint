@@ -1,5 +1,7 @@
 import themes from './themes.json'
-import { h, modal, store } from './dom.ts'
+import { h, modal, store, toast } from './dom.ts'
+import { setScheme } from './manner.ts'
+import { schemeOf } from './schemes.ts'
 import { type Wall, hang, paintWall } from './wall.ts'
 import { shelf } from './art/shelf.ts'
 
@@ -7,6 +9,7 @@ type Mode = 'light' | 'dark'
 type Theme = (typeof themes)[number]
 const DEFAULT = 'standard'
 let current = themes.find(t => t.id === store.get('skin')) ?? themes.find(t => t.id === DEFAULT)!
+setScheme(current.id)
 let mode = (store.get('shade') as Mode | null) ?? (current.native as Mode)
 
 const listeners = new Set<() => void>()
@@ -57,8 +60,10 @@ export type Fit = 'tile' | 'center' | 'fill'
 export interface Paper { kind: string; fit: Fit }
 /** The patterns, whatever the color scheme. Each borrows its colors from the scheme it was drawn for. */
 export const papers: [string, string][] = [['wet', 'Wet Paint'], ['meadow', 'Hills'], ['clouds', 'Clouds'], ['liquid', 'Liquid'], ['ridges', 'Mountains'], ['grid', 'Grid'], ['hearts', 'Hearts'], ['grain', 'Sand']]
+/** The scheme's own wallpaper, with its little picture printed over it. */
+function printed(t: Theme, m: Mode): Wall { const w = t.modes[m].wall as Wall, s = schemeOf(t.id), c = t.modes[m]; return s.lay === 'none' ? w : { ...w, art: s.art, lay: s.lay, ink: [c.accent, c.a2, c.a3] } }
 export function wallNow(p: Paper): Wall {
-  const own = current.modes[mode].wall as Wall
+  const own = printed(current, mode)
   if (p.kind === 'none') return { kind: 'plain', stops: [own.stops[0]] }
   return (own.kind !== p.kind && themes.find(t => t.modes[mode].wall.kind === p.kind)?.modes[mode].wall as Wall) || own
 }
@@ -91,6 +96,7 @@ export const matching = (q: string) => themes.filter(t => `${t.name} ${t.group}`
 export { pick as wear }
 function pick(t: Theme) {
   current = t
+  setScheme(t.id)
   mode = t.native as Mode
   store.set('skin', t.id)
   store.set('shade', mode)
@@ -117,14 +123,15 @@ export function openPicker() {
       } }, h('span', { class: 'mini' }, h('span', { class: 'bar' }, h('span', { class: 't' }, t.name), h('i', { class: 'ctl' })), h('span', { class: 'dots' }, h('i'), h('i'), h('i'), h('u', null, 'OK'))))
       const c = h('canvas', { 'aria-hidden': 'true' })
       b.prepend(c)
-      paintWall(c, t.modes[t.native as Mode].wall as Wall, 180, 110, 2)
+      paintWall(c, printed(t, t.native as Mode), 180, 110, 2)
       apply(b, t, t.native as Mode)
       grid!.append(b)
     }
     if (!some.length) list.append(h('p', { class: 'note' }, 'No color scheme by that name. Try “goth” or “grass”.'))
   }
   show()
-  modal('Color Scheme', 'picker', find, list)
+  const was = current.id
+  modal('Color Scheme', 'picker', find, list).addEventListener('close', () => { if (current.id !== was) toast(schemeOf(current.id).hello) })
   // Come back to where you were browsing, or to the style you're wearing.
   if (scrolled) list.scrollTop = scrolled
   else list.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'center' })

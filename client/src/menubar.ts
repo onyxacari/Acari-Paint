@@ -1,3 +1,5 @@
+import { say, scheme } from './manner.ts'
+import { openToy } from './toys.ts'
 import { h, toast } from './dom.ts'
 import { relearn } from './hints.ts'
 import { customSize, newAnimation } from './art/gallery.ts'
@@ -110,13 +112,13 @@ const MENUS: Record<Name, () => Item[]> = {
   Select: () => extra('Select').slice(0, -1),
   Filter: () => extra('Filter').slice(0, -1),
   Colors: () => [...extra('Colors'), { name: 'Dark Windows', on: isDark(), run: () => setDark(!isDark()) }, { name: 'Color Scheme...', run: openPicker }],
-  Help: () => [{ name: 'Help Topics', run: () => go('/about') }, { name: 'Show Hints Again', run: () => { relearn(); toast('Hints are back on.') } }, { name: 'Report a Problem...', run: report }, null, { name: 'About Acari Paint', run: aboutBox }],
+  Help: () => [{ name: 'Help Topics', run: () => go('/about') }, { name: 'Show Hints Again', run: () => { relearn(); toast(say('hints')) } }, { name: 'Report a Problem...', run: report }, null, { name: 'About Acari Paint', run: aboutBox }],
 }
 export const startMenu = (): Item[] => [
   { name: 'Paint', run: () => openHome('/#paint') }, { name: 'New Canvas...', run: customSize }, { name: 'New Animation', run: () => void newAnimation() }, { name: 'New Room', run: () => go('/new') }, { name: 'Join Room...', run: joinRoom }, { name: 'The Plaza', run: () => go('/plaza') }, { name: 'Daily Prompt', run: () => go('/daily') }, null,
   ...(FILE ? drawings.all().slice(0, 4).map(r => ({ name: `Drawing ${roomName(r.code, true)}`, run: () => go(`/d/${r.code}`) })) : []),
   ...recents.all().slice(0, 4).map(r => ({ name: `Room ${roomName(r.code)}`, run: () => go(`/r/${r.code}`) })), ...(recents.all().length || (FILE && drawings.all().length) ? [null] : []),
-  { name: 'Programs', sub: [{ name: 'Idea Machine', run: ideas }, { name: 'Sketch Timer', run: timer }, null, ...gameItems(), null, { name: 'Drip Amp', run: player }, { name: 'Notepad', run: () => notepad() }, null, { name: 'Desktop Pet', on: pet.on, run: () => { pet.on = !pet.on } }] }, { name: 'Windows', sub: windowMenu() }, { name: 'Color Scheme...', run: openPicker }, { name: 'Display...', run: openDisplay }, { name: 'Settings...', run: openMenu }, { name: 'Find...', keys: 'Ctrl+K', run: search }, { name: 'Help', run: () => go('/about') },
+  { name: scheme().toy.name, run: openToy }, { name: 'Programs', sub: [{ name: 'Idea Machine', run: ideas }, { name: 'Sketch Timer', run: timer }, null, ...gameItems(), null, { name: 'Drip Amp', run: player }, { name: 'Notepad', run: () => notepad() }, null, { name: 'Desktop Pet', on: pet.on, run: () => { pet.on = !pet.on } }] }, { name: 'Windows', sub: windowMenu() }, { name: 'Color Scheme...', run: openPicker }, { name: 'Display...', run: openDisplay }, { name: 'Settings...', run: openMenu }, { name: 'Find...', keys: 'Ctrl+K', run: search }, { name: 'Help', run: () => go('/about') },
 ]
 
 /** A window's own menu bar. Alt and the underlined letter opens a menu. */

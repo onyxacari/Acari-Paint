@@ -1,3 +1,6 @@
+import { layer, light } from './layer.ts'
+import { plain, scheme } from './manner.ts'
+import { sprite } from './sprites.ts'
 import { type Child, ctl, fill, h, store } from './dom.ts'
 import { type Slot, cascade, inside, snapped, tiles } from './layout.ts'
 import { calm, chime, senses } from './feel.ts'
@@ -291,11 +294,15 @@ function tray() {
 }
 /** The strip along the bottom: Start, a button for each open window, and the tray. */
 function taskbar(tasks: HTMLElement) {
-  const start = h('button', { type: 'button', class: 'btn start', 'aria-haspopup': 'menu', onclick: () => dropMenu(start, startMenu(), 'Acari Paint') }, art('drop'), h('b', null, 'Menu'))
+  const start = h('button', { type: 'button', class: 'btn start', 'aria-haspopup': 'menu', onclick: () => dropMenu(start, startMenu(), 'Acari Paint') }, h('b', null, 'Menu'))
+  const face = () => { const a = art('drop'); if (!plain()) { a.classList.add('own'); a.innerHTML = sprite(scheme().art) } start.querySelector('.art')?.remove(); start.prepend(a) }, off = onTheme(() => { if (start.isConnected || !start.dataset.up) face(); else off() })
+  face()
+  requestAnimationFrame(() => { start.dataset.up = 'yes' })
   return h('footer', { class: 'taskbar', oncontextmenu: (e: MouseEvent) => { if (e.defaultPrevented) return; e.preventDefault(); dropMenu({ x: e.clientX, y: e.clientY }, windowMenu()) } }, start, tasks, tray())
 }
 function task(w: HTMLElement) {
-  const name = h('span'), b = h('button', { type: 'button', class: 'btn task', onclick: () => w.classList.contains('active') ? away(w, 'min') : front(w), oncontextmenu: (e: MouseEvent) => { e.preventDefault(); dropMenu(b, sysMenu(w)) } }, art(w.dataset.art as keyof typeof ART), name)
+  const name = h('span'), pic = art(w.dataset.art as keyof typeof ART), b = h('button', { type: 'button', class: 'btn task', onclick: () => w.classList.contains('active') ? away(w, 'min') : front(w), oncontextmenu: (e: MouseEvent) => { e.preventDefault(); dropMenu(b, sysMenu(w)) } }, pic, name)
+  if (w.dataset.mini === 'toy') pic.innerHTML = sprite(scheme().art)
   const paint = () => { const t = w.getAttribute('aria-label')!; if (name.textContent !== t) { name.textContent = t; b.title = t } b.hidden = w.classList.contains('gone'); b.setAttribute('aria-pressed', String(w.classList.contains('active'))) }
   w.addEventListener('window', paint)
   paint()
@@ -363,7 +370,7 @@ export function desktop(cls: string) {
   requestAnimationFrame(() => { el.dataset.up = 'yes' })
   const desk = { el, ground, /** Puts these on the desktop in place of whatever was there. The first is on top. */ show(...kids: HTMLElement[]) {
     const open = [...ground.querySelectorAll<HTMLElement>('.drawer')]
-    ground.replaceChildren(col, ...open, ...kids, ...minis.values())
+    ground.replaceChildren(light, col, layer, ...open, ...kids, ...minis.values())
     stage = desk
     el.dataset.shown = 'yes'
     const wins = kids.filter(k => k.classList.contains('win'))

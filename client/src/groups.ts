@@ -1,3 +1,4 @@
+import { say } from './manner.ts'
 import { COLOR_NAMES, PALETTE, prettyCode } from '../../shared/constants.ts'
 import { type Alert, type Area, type GroupInfo, type GroupList, GROUP_COLORS, MAX_CLAIMS, MAX_CLAIM_SIDE, MAX_GROUP_NAME } from '../../shared/groups.ts'
 import type { Board } from './board.ts'
@@ -133,7 +134,7 @@ export function groupBox(pick: () => void) {
       if (!ok) { said = 'Your browser is blocking notifications for this page. You can allow them in its site settings.'; paint() }
     } })
     return [h('div', { class: 'row' }, chip(g), h('h2', null, g.name), h('span', { class: 'muted' }, count(g.members, 'person', 'people'))),
-      h('div', { class: 'row' }, h('span', null, 'Code to join: ', h('b', { class: 'mono' }, code)), h('button', { type: 'button', class: 'btn', onclick: async () => { await copy(code); toast('Copied. Anyone with the code can join.') } }, 'Copy')),
+      h('div', { class: 'row' }, h('span', null, 'Code to join: ', h('b', { class: 'mono' }, code)), h('button', { type: 'button', class: 'btn', onclick: async () => { await copy(code); toast(`${say('copied')} Anyone with the code can join.`) } }, 'Copy')),
       h('fieldset', null, h('legend', null, 'Your areas'), g.claims.length ? h('ul', { class: 'grouplist' }, g.claims.map(c => h('li', null, h('span', { class: 'mono' }, `${c.x0}, ${c.y0}`), h('small', { class: 'muted' }, `${c.x1 - c.x0 + 1}x${c.y1 - c.y0 + 1}`), h('button', { type: 'button', class: 'btn', onclick: () => { d.close(); visit(Math.round((c.x0 + c.x1) / 2), Math.round((c.y0 + c.y1) / 2)) } }, 'Go'), h('button', { type: 'button', class: 'btn', onclick: () => void run({ do: 'drop', claim: c.id }) }, 'Give up')))) : h('p', { class: 'muted' }, 'None yet.'),
         h('div', { class: 'row ends' }, h('button', { type: 'button', class: 'btn main', disabled: g.claims.length >= MAX_CLAIMS, title: `Up to ${MAX_CLAIMS} areas, ${MAX_CLAIM_SIDE} pixels each way`, onclick: () => { d.close(); pick() } }, 'Mark an area...'))),
       h('label', { class: 'row tick' }, notify, 'Notify me when someone else paints there'),

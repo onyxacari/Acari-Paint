@@ -1,5 +1,7 @@
 import { customSize, gallery, importArt } from './art/gallery.ts'
-import { apps, seenHome } from './apps.ts'
+import { apps } from './apps.ts'
+import { say, trouble } from './manner.ts'
+import { said } from './said.ts'
 import { away, desktop, front, square, win } from './desk.ts'
 import { h, toast, working } from './dom.ts'
 import { api, linked, server, serverBox, serverName, unreachable } from './link.ts'
@@ -7,37 +9,40 @@ import { type Command, joinForm } from './menu.ts'
 import { FILE, type View, go } from './router.ts'
 import { room, u } from './unit.ts'
 
+/** The desktop starts out empty each time the page loads. After that, windows stay the way they were left. */
+let fresh = true
 /** The window that was in front when the desktop was last left. */
 let used = ''
 export function home(): View {
   const start: HTMLButtonElement = h('button', { type: 'button', class: 'btn main', onclick: () => void working(start, async () => {
     const res = await api('/api/rooms', { method: 'POST' }).catch(() => null)
     if (res?.ok) return go(`/r/${(await res.json() as { code: string }).code}`)
-    toast(res?.status === 429 ? 'You’ve opened several rooms in a row. Try again in a minute.' : FILE ? unreachable() : navigator.onLine ? 'That didn’t work on our side. Try again in a moment.' : 'You’re offline. Rooms you’ve been in still open from their folders.')
+    toast(res?.status === 429 ? trouble('many') : FILE ? unreachable() : navigator.onLine ? trouble('broke') : trouble('offline'))
   }) }, h('span', { class: 'even' }, 'Open a Room'))
 
   const works = gallery()
-  const said = h('span', { class: 'say' })
-  const saySo = () => { said.textContent = !server() ? 'Needs a server' : linked === null ? `Looking for ${serverName()}...` : linked ? `Connected to ${serverName()}` : `No answer from ${serverName()}` }
+  const link = h('span', { class: 'say' })
+  const saySo = () => { link.textContent = !server() ? 'Needs a server' : linked === null ? `Looking for ${serverName()}...` : linked ? `Connected to ${serverName()}` : `No answer from ${serverName()}` }
   saySo()
-  const rooms = win({ title: 'Private Rooms', cls: 'rooms', pic: 'phones', app: '/#rooms', status: FILE ? h('div', { class: 'statusbar' }, said, h('button', { type: 'button', class: 'btn', onclick: serverBox }, 'Server...')) : undefined },
-    h('div', { class: 'pitch' }, h('h2', null, 'Bring friends. Make a mess.'), h('p', null, 'One canvas, one link, up to 16 of you. No sign-up. Games when you run out of ideas.')),
+  const rooms = win({ title: 'Private Rooms', cls: 'rooms', pic: 'phones', app: '/#rooms', status: FILE ? h('div', { class: 'statusbar' }, link, h('button', { type: 'button', class: 'btn', onclick: serverBox }, 'Server...')) : undefined },
+    h('div', { class: 'pitch' }, said('h2', () => say('roomsHead')), said('p', () => say('rooms'))),
     h('div', { class: 'enter' }, start, h('p', null, 'Got a code?'), joinForm()),
-    !FILE && h('fieldset', { class: 'facts' }, h('legend', null, 'House rules'), h('ul', { class: 'plain' }, ['Everyone gets a brush', 'Every stroke is on tape', 'It saves itself', 'Lost signal? Keep painting'].map(f => h('li', null, f)))))
+    !FILE && h('fieldset', { class: 'facts' }, h('legend', null, 'Details'), h('ul', { class: 'plain' }, ['Everyone in the room can draw', 'Drawings are saved automatically', 'Works offline, and syncs later', 'Every room records a time-lapse'].map(f => h('li', null, f)))))
   // Who's there is asked for, never made up.
-  const crowdline = h('p', { class: 'muted' }), count = async () => { const n = await api('/api/plaza/here').then(async r => r.ok ? (await r.json() as { here: number }).here : -1, () => -1); crowdline.textContent = n < 0 ? '' : n ? `${n} painting now` : 'Nobody’s there yet' }
+  let people = -1
+  const crowdline = said('p', () => people < 0 ? '' : people ? `${people} painting now` : say('nobody')), count = async () => { const n = await api('/api/plaza/here').then(async r => r.ok ? (await r.json() as { here: number }).here : -1, () => -1); people = n; crowdline.textContent = n < 0 ? '' : n ? `${n} painting now` : say('nobody') }
   void count()
   const recount = setInterval(() => { if (!document.hidden) void count() }, 20000)
   const plaza = win({ title: 'The Plaza', cls: 'world', pic: 'globe', app: '/#plaza' }, square(),
-    h('div', null, h('p', null, '1 pixel per turn.'), h('p', null, 'Leave your mark.'), crowdline, h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: () => go('/plaza') }, FILE ? 'Go' : 'Go to the Wall'), FILE && h('button', { type: 'button', class: 'btn', title: 'A Plaza of your own, kept on this computer', onclick: () => go('/plaza/mine') }, 'My own'))))
-  const desk = desktop('home'), first = !seenHome()
-  // Where there's no space for three windows, the Plaza waits on the taskbar.
-  if (first && room() !== 'wide') plaza.classList.add('min')
+    h('div', null, said('p', () => say('plaza1')), said('p', () => say('plaza2')), crowdline, h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: () => go('/plaza') }, FILE ? 'Go' : 'Go to the Wall'), FILE && h('button', { type: 'button', class: 'btn', title: 'A Plaza of your own, kept on this computer', onclick: () => go('/plaza/mine') }, 'My own'))))
+  if (fresh) for (const a of apps.all()) if (a.path.startsWith('/#')) apps.drop(a.path)
+  fresh = false
+  const desk = desktop('home')
   // Windows stay the way they were left. The Plaza's invitation isn't needed once the Plaza itself is open.
   const want = apps.wanted(), all = [works.el, rooms, plaza]
   for (const w of all) {
     const was = apps.get(w.dataset.app!)
-    if (!first && w.dataset.app !== want) w.classList.toggle(was ? 'min' : 'gone', !was || !!was.min)
+    if (w.dataset.app !== want) w.classList.toggle(was ? 'min' : 'gone', !was || !!was.min)
     if (w === plaza && apps.get('/plaza')) w.classList.add('gone')
     const keep = () => { if (w.classList.contains('gone')) apps.drop(w.dataset.app!); else apps.open({ path: w.dataset.app!, title: w.getAttribute('aria-label')!, pic: w.dataset.art!, min: w.classList.contains('min') }) }
     keep()

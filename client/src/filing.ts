@@ -20,7 +20,7 @@ export interface Item { id: string; kind: Kind; ref: string; name?: string; cell
 
 export const APPS = ['app:paint', 'app:rooms', 'app:plaza', 'app:daily', 'app:bin']
 /** Programs that come after everything of yours, so your own things keep the first column. */
-export const EXTRAS = ['app:ideas', 'app:timer', 'app:games', 'app:amp', 'app:notes', 'app:help']
+export const EXTRAS = ['app:toy', 'app:ideas', 'app:timer', 'app:games', 'app:amp', 'app:notes', 'app:help']
 /** Rooms past the newest few go here by themselves. */
 export const OLDER = 'folder:older'
 const LOOSE = 4

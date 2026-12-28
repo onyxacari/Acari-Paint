@@ -1,3 +1,5 @@
+import { scheme } from './manner.ts'
+import type { Voice } from './voice.ts'
 import { store } from './dom.ts'
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -88,6 +90,11 @@ export function speaker() {
   return { audio, out: master }
 }
 let audio: AudioContext | null = null, noise: AudioBuffer | null = null
+/** Each family of color schemes plays the same cues on its own instrument: another wave, higher or lower, louder or softer. */
+const TONES: Partial<Record<Voice, [OscillatorType | null, number, number]>> = {
+  mac: ['sine', 1.12, 1.1], web: ['square', 1.26, 0.35], clean: ['sine', 0.89, 0.9], goth: ['triangle', 0.5, 1.3], punk: ['sawtooth', 0.67, 0.4], emo: ['triangle', 0.75, 1], kawaii: ['sine', 1.5, 1], y2k: ['square', 1.12, 0.35], street: ['triangle', 0.6, 1.2], heritage: ['sine', 0.75, 1.1],
+  boho: ['sine', 0.67, 1.2], nature: ['sine', 1.33, 0.9], royal: ['triangle', 1.12, 1], ballet: ['sine', 1.26, 0.9], glam: ['square', 0.89, 0.35], academy: ['triangle', 0.56, 1.1], aero: ['sine', 1.19, 1.1], cyber: ['sawtooth', 0.84, 0.4], western: ['square', 0.7, 0.35], avant: ['sawtooth', 0.45, 0.45],
+}
 export function cue(name: Cue) {
   const c = CUES[name]
   if (senses.buzz && senses.canBuzz && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(c.buzz)
@@ -95,14 +102,14 @@ export function cue(name: Cue) {
   if (!senses.sound || navigator.userActivation?.hasBeenActive === false || (document.hidden && name !== 'turn')) return
   try {
     const { audio, out } = speaker()
-    const t0 = audio.currentTime + 0.005
+    const t0 = audio.currentTime + 0.005, [wave, by, loud] = TONES[scheme().voice] ?? [null, 1, 1]
     for (const [f, g, at, len] of c.notes) {
       const o = audio.createOscillator(), v = audio.createGain()
-      o.type = c.wave ?? 'sine'
-      o.frequency.setValueAtTime(f, t0 + at)
-      o.frequency.exponentialRampToValueAtTime(g, t0 + at + len)
+      o.type = wave ?? c.wave ?? 'sine'
+      o.frequency.setValueAtTime(f * by, t0 + at)
+      o.frequency.exponentialRampToValueAtTime(g * by, t0 + at + len)
       v.gain.setValueAtTime(0, t0 + at)
-      v.gain.linearRampToValueAtTime(c.gain, t0 + at + 0.004)
+      v.gain.linearRampToValueAtTime(c.gain * loud, t0 + at + 0.004)
       v.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len)
       o.connect(v).connect(out)
       o.start(t0 + at)

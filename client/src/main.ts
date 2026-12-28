@@ -2,13 +2,18 @@ import './unit.ts'
 import './style.css'
 import { normaliseCode } from '../../shared/constants.ts'
 import { FILE, type View, go, here } from './router.ts'
-import { applyTheme, paper } from './theme.ts'
+import { applyTheme, onTheme, paper } from './theme.ts'
 import { h, toast } from './dom.ts'
 import { api, server, unreachable } from './link.ts'
 import { desktop, win } from './desk.ts'
 import { tips } from './tip.ts'
 import { clicks } from './feel.ts'
 import { pressAndHold } from './press.ts'
+import { boot, booting } from './boot.ts'
+import { dress, follow } from './layer.ts'
+import { scheme, trouble, wearing } from './manner.ts'
+import { resay } from './said.ts'
+import { closeToy, visits } from './toys.ts'
 import { about, empty, screen, start, wait } from './menu.ts'
 import { studio } from './art/studio.ts'
 import './art/art.css'
@@ -42,7 +47,7 @@ function fresh(solo = false): View {
 function arrive(): View {
   const text = [...new URLSearchParams(location.search).values()].join(' ')
   const code = text.split(/[\s/?#:]+/).map(normaliseCode).find(Boolean)
-  queueMicrotask(() => { if (!code) toast('There’s no room code in that.'); go(code ? `/r/${code}` : '/', true) })
+  queueMicrotask(() => { if (!code) toast(trouble('nocode')); go(code ? `/r/${code}` : '/', true) })
   return { el: h('main'), title: 'Acari Paint', destroy() {} }
 }
 function route(): View {
@@ -76,6 +81,18 @@ function show() {
 }
 addEventListener('popstate', show)
 applyTheme()
+dress()
+follow()
+let worn = wearing()
+onTheme(() => {
+  resay()
+  if (worn === wearing()) return
+  worn = wearing()
+  closeToy()
+  document.querySelectorAll('.toast').forEach(t => t.remove())
+  dress()
+  dispatchEvent(new Event('wp-desk'))
+})
 void paper.load()
 wakePet()
 minding()
@@ -83,6 +100,7 @@ clicks()
 pressAndHold()
 tips()
 start()
+if (here() === '/') { visits.add(); const said = booting.on; void boot().then(() => { if (said) toast(scheme().hello) }) }
 show()
 /** A tab left open for days would go on showing an old version. Coming back to it looks for a newer one. */
 async function renew() {

@@ -1,3 +1,4 @@
+import { say, trouble } from './manner.ts'
 import { fill, h, modal, toast } from './dom.ts'
 import { type Fit, type Paper, currentTheme, onTheme, openPicker, paper, papers, screenPicker, wallNow } from './theme.ts'
 import { paintPicture, paintWall } from './wall.ts'
@@ -9,7 +10,7 @@ export async function setPicture(from: HTMLCanvasElement | ImageBitmap, fit: Fit
   x.imageSmoothingQuality = 'high'
   x.drawImage(from, 0, 0, c.width, c.height)
   const b = await new Promise<Blob | null>(ok => c.toBlob(ok, 'image/webp', 0.92))
-  try { if (!b) throw new Error('empty'); await paper.hang(b, fit); toast('That’s your wallpaper now.', ['Undo', () => paper.back()]) } catch { toast('That picture couldn’t be saved as wallpaper. The device may be out of space.') }
+  try { if (!b) throw new Error('empty'); await paper.hang(b, fit); toast(say('wallpaper'), ['Undo', () => paper.back()]) } catch { toast(trouble('nowall')) }
 }
 
 /** Display Properties: pick a wallpaper and see it on a little monitor first. */
@@ -35,8 +36,8 @@ export function openDisplay() {
     now = { ...now, kind: l[Math.max(0, Math.min(l.length - 1, at + d))][0] }
     show()
   })
-  const browse = () => { const i = h('input', { type: 'file', accept: 'image/*' }); i.onchange = async () => { const f = i.files?.[0]; if (!f) return; try { const b = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = h('canvas', { width: Math.max(1, Math.round(b.width * k)), height: Math.max(1, Math.round(b.height * k)) }); c.getContext('2d')!.drawImage(b, 0, 0, c.width, c.height); b.close(); const blob = await new Promise<Blob>((ok, no) => c.toBlob(v => v ? ok(v) : no(new Error()), 'image/webp', 0.92)); fresh = { blob, image: await createImageBitmap(blob) }; now = { kind: 'picture', fit: now.fit }; show() } catch { toast('That file isn’t a picture this browser can open.') } }; i.click() }
-  const apply = async () => { try { if (fresh && now.kind === 'picture') { await paper.hang(fresh.blob, now.fit); fresh = null } else paper.now = now } catch { toast('That picture couldn’t be saved as wallpaper. The device may be out of space.') } }
+  const browse = () => { const i = h('input', { type: 'file', accept: 'image/*' }); i.onchange = async () => { const f = i.files?.[0]; if (!f) return; try { const b = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = h('canvas', { width: Math.max(1, Math.round(b.width * k)), height: Math.max(1, Math.round(b.height * k)) }); c.getContext('2d')!.drawImage(b, 0, 0, c.width, c.height); b.close(); const blob = await new Promise<Blob>((ok, no) => c.toBlob(v => v ? ok(v) : no(new Error()), 'image/webp', 0.92)); fresh = { blob, image: await createImageBitmap(blob) }; now = { kind: 'picture', fit: now.fit }; show() } catch { toast(trouble('badpic')) } }; i.click() }
+  const apply = async () => { try { if (fresh && now.kind === 'picture') { await paper.hang(fresh.blob, now.fit); fresh = null } else paper.now = now } catch { toast(trouble('nowall')) } }
   const btn = (t: string, run: () => void, main = false) => h('button', { type: 'button', class: main ? 'btn main' : 'btn', onclick: run }, t)
   const d = modal('Display Properties', 'small display', h('div', { class: 'monitor', style: `--k:${u}` }, screen), h('p', { class: 'bold' }, 'Wallpaper'), h('div', { class: 'row top' }, list, h('div', { class: 'stack side3' }, btn('Picture...', browse), btn('Colors...', openPicker))), h('p', null, 'Picture position'), fits,
     screenPicker(), h('div', { class: 'row ends', style: 'margin-top:12px' }, btn('OK', () => { void apply(); d.close() }, true), btn('Cancel', () => d.close()), btn('Apply', () => void apply())))

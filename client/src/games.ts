@@ -1,3 +1,4 @@
+import { trouble } from './manner.ts'
 import { shelf } from './art/shelf.ts'
 import { away, closeMini, mini, picture, refit, win } from './desk.ts'
 import { fill, h, store, toast } from './dom.ts'
@@ -201,7 +202,7 @@ export function puzzle() {
       if (g.done) { const b = best(`puzzle${n}`), top = !b || g.moves < b; if (top) store.set(`best-puzzle${n}`, String(g.moves)); cue('win'); toast(`${source ? `${source.name}, back together` : 'Back in order'} in ${g.moves} moves.${top ? ' Your best yet.' : ''}`); paint() }
     }
     const deal = () => { g = new Slide(n); peek = false; recut() }
-    async function use(name: string, b: Blob) { try { const image = await createImageBitmap(b); source?.image.close(); source = { name, image }; if (g.moves && !g.done) recut(); else deal() } catch { toast('That picture couldn’t be opened.') } }
+    async function use(name: string, b: Blob) { try { const image = await createImageBitmap(b); source?.image.close(); source = { name, image }; if (g.moves && !g.done) recut(); else deal() } catch { toast(trouble('badpic')) } }
     const browse = () => { const i = h('input', { type: 'file', accept: 'image/*' }); i.onchange = () => { const f = i.files?.[0]; if (f) void use(f.name.replace(/\.\w+$/, ''), f) }; i.click() }
     const load = async () => { arts = (await shelf.all().catch(() => [])).flatMap(a => a.thumb ? [{ name: a.name, thumb: a.thumb }] : []) }
     board.addEventListener('keydown', e => { const o = g.gap, t = { ArrowLeft: o % n < n - 1 && o + 1, ArrowRight: o % n > 0 && o - 1, ArrowUp: o + n < n * n && o + n, ArrowDown: o >= n && o - n }[e.key]; if (t === undefined) return; e.preventDefault(); if (t !== false) push(t) })

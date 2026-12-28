@@ -1,3 +1,4 @@
+import { oops, say, trouble } from './manner.ts'
 import { Doc, newLayer } from '../../shared/art/doc.ts'
 import { type Art, freshArt, shelf } from './art/shelf.ts'
 import { closeMini, mini, refit, win } from './desk.ts'
@@ -17,7 +18,7 @@ async function begin(name: string, spark: Spark, make?: (doc: Doc) => void, w = 
   const art = freshArt(w, H, name.slice(0, 60)), doc = new Doc(w, H)
   make?.(doc)
   for (const l of doc.layers) doc.unsaved.add(l.id)
-  try { await shelf.save(art, doc); await shelf.keep(art.id, 'idea', spark) } catch { return void toast('This browser won’t store pictures here. Private windows sometimes block it.') }
+  try { await shelf.save(art, doc); await shelf.keep(art.id, 'idea', spark) } catch { return void toast(trouble('nostore')) }
   if (room() === 'slim') closeMini('ideas')
   go(`/art/${art.id}`)
 }
@@ -63,7 +64,7 @@ export function ideas() {
       fill(tabs, ([['words', 'Words'], ['blots', 'Blots'], ['colors', 'Colors']] as [Tab, string][]).map(([k, n]) => h('button', { type: 'button', role: 'tab', class: 'tab', 'aria-selected': String(k === tab), onclick: () => { tab = k; store.set('ideas-tab', k); paint(); refit(w) } }, n)))
       if (tab === 'words') fill(body, h('div', { class: 'reels', 'aria-live': 'polite' }, wordsFrom(at).map((t, i) => h('button', { type: 'button', class: 'reel', 'aria-pressed': String(held[i]), title: held[i] ? 'Let it spin' : 'Hold it', onclick: () => { held[i] = !held[i]; cue('tap'); paint() } }, h('span', null, t), h('small', null, held[i] ? 'Held' : '')))),
         h('p', { class: 'muted' }, 'Press a line to hold it.'),
-        h('div', { class: 'row' }, btn('Spin', again, true), draw(() => begin(wordsFrom(at)[0], { text: text() })), btn('Copy', () => void copy(text()).then(() => toast('Copied.')))))
+        h('div', { class: 'row' }, btn('Spin', again, true), draw(() => begin(wordsFrom(at)[0], { text: text() })), btn('Copy', () => void copy(text()).then(() => toast(say('copied'))))))
       else if (tab === 'blots') {
         const c = h('canvas', { class: 'blot', width: 440, height: 440, role: 'img', 'aria-label': 'A random shape' }), x = c.getContext('2d')!
         x.fillStyle = '#fff'; x.fillRect(0, 0, 440, 440); shape(c, '#3a3a44')
@@ -93,7 +94,7 @@ export function timer() {
     /** Photos are only ever opened here. They aren't kept or sent anywhere. */
     function take(files: File[]) {
       const l = files.filter(f => f.type.startsWith('image/'))
-      if (!l.length) { if (files.length) toast('Those aren’t pictures.'); return }
+      if (!l.length) { if (files.length) toast(oops('Those aren’t pictures.')); return }
       pics.push(...l.map(f => ({ url: URL.createObjectURL(f), name: f.name })))
       if (!running) setup()
       else toast(`Added ${count(l.length, 'photo')} for next time.`)
@@ -103,7 +104,7 @@ export function timer() {
     function setup() {
       running = false
       clearInterval(tick)
-      fill(body, h('div', { class: 'setup' }, h('p', null, 'Draw from your own reference photos against the clock. Quick ones loosen you up. Longer ones teach you to look.'),
+      fill(body, h('div', { class: 'setup' }, h('p', null, 'Choose photos from your computer and set a time. Each photo is shown until the time runs out.'),
         h('div', { class: 'row wrap' }, h('button', { type: 'button', class: pics.length ? 'btn' : 'btn main', onclick: browse }, pics.length ? 'Add More...' : 'Choose Photos...'), pics.length > 0 && h('span', null, `${count(pics.length, 'photo')} ready`), pics.length > 0 && h('button', { type: 'button', class: 'btn', onclick: () => { empty(); setup() } }, 'Clear')),
         h('label', { class: 'row' }, 'Each one for', h('select', { onchange: (e: Event) => { pace = (e.target as HTMLSelectElement).value; store.set('timer', pace) } }, PACES.map(([k, t]) => h('option', { value: k, selected: k === pace }, t)))),
         h('p', { class: 'muted' }, 'Photos stay on this device.'), pics.length > 0 && h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn main', onclick: start }, 'Start'))))
@@ -147,7 +148,7 @@ export function timer() {
     function end() {
       const did = drawn
       setup()
-      if (did) { cue('win'); toast(`Time’s up. That’s ${count(did, 'sketch', 'sketches')}.`) } else if (!steps.length) toast('None of those photos could be opened.')
+      if (did) { cue('win'); toast(say('timeup', count(did, 'sketch', 'sketches'))) } else if (!steps.length) toast(oops('None of those photos could be opened.'))
     }
     body.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); e.stopPropagation() } })
     body.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); take([...e.dataTransfer?.files ?? []]) })

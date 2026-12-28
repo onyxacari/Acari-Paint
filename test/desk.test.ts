@@ -33,15 +33,15 @@ test('the bin gives things back where they were, and empties for good', () => {
   assert.equal(f.where('room:R2'), 'desk')
   const again = new Filing(() => known).read(f.write())
   assert.deepEqual(ids(again, 'desk'), ids(f, 'desk'))
-  assert.deepEqual(ids(new Filing(() => []).read('{"items":[4,null,{}]'), 'desk').length, 11)
+  assert.deepEqual(ids(new Filing(() => []).read('{"items":[4,null,{}]'), 'desk').length, 12)
 })
 
 test('icons keep their places and never land on each other', () => {
   const { f } = setup(4), cells = layOut(f.items('desk'), 5, 4)
-  assert.equal(new Set([...cells.values()].map(String)).size, 15)
+  assert.equal(new Set([...cells.values()].map(String)).size, 16)
   assert.deepEqual(cells.get('app:paint'), [0, 0])
   const moved = shift(cells, ['room:R0', 'room:R1'], [-1, 0], 5, 4)
-  assert.equal(new Set([...moved.values()].map(String)).size, 15)
+  assert.equal(new Set([...moved.values()].map(String)).size, 16)
   f.pin(shift(cells, ['app:paint'], [3, 4], 5, 4))
   assert.deepEqual(layOut(f.items('desk'), 5, 4).get('app:paint'), [3, 4])
   // Too small a screen for that spot: it goes somewhere that shows.

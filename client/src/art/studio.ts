@@ -1,3 +1,4 @@
+import { oops, say as spoken, trouble } from '../manner.ts'
 import { count as counted, download, fill, h, modal, store, toast } from '../dom.ts'
 import { desktop, win } from '../desk.ts'
 import { cue, hiss } from '../feel.ts'
@@ -47,10 +48,10 @@ export function studio(id: string): View {
     // One tab at a time, so two copies never save over each other.
     // The wait covers a picture that was closed a moment ago and is still saving.
     const mineToOpen = !navigator.locks || await new Promise<boolean>(ok => { navigator.locks.request(`wet-paint-art-${id}`, { signal: AbortSignal.timeout(4000) }, () => { ok(true); return new Promise<void>(r => { free = r; if (gone) r() }) }).catch(() => ok(false)) })
-    if (!mineToOpen) { if (!gone) { toast('That picture is already open in another tab.'); go('/', true) } return }
+    if (!mineToOpen) { if (!gone) { toast(oops('That picture is already open in another tab.')); go('/', true) } return }
     const got = await shelf.load(id).catch(() => null)
     if (gone) return free()
-    if (!got) { free(); apps.drop(`/art/${id}`); toast('That picture isn’t on this device.'); return go('/', true) }
+    if (!got) { free(); apps.drop(`/art/${id}`); toast(oops('That picture isn’t on this device.')); return go('/', true) }
     const s = open(desk, got.art, got.doc)
     end = s.destroy; commands = s.commands; picture = s.picture
   })()
@@ -563,7 +564,7 @@ function open(desk: ReturnType<typeof desktop>, art: Art, first: Doc) {
       } catch (e) { sorry(e) }
       return
     }
-    try { const b = await createImageBitmap(f); addPicture(b, b.width, b.height, name.replace(/\.\w+$/, '').slice(0, 40) || 'Picture'); b.close() } catch { toast('That file isn’t a picture this browser can open.') }
+    try { const b = await createImageBitmap(f); addPicture(b, b.width, b.height, name.replace(/\.\w+$/, '').slice(0, 40) || 'Picture'); b.close() } catch { toast(trouble('badpic')) }
   }
   const browse = () => { const i = h('input', { type: 'file', accept: PICTURES }); i.onchange = () => { const f = i.files?.[0]; if (f) void addFile(f, f.name) }; i.click() }
   function type(s: Spot) {
@@ -701,7 +702,7 @@ function open(desk: ReturnType<typeof desktop>, art: Art, first: Doc) {
       art.thumb = await small(480, 'image/webp', 0.85)
       await shelf.save(art, doc)
       saved.textContent = 'Saved'
-    }).catch(() => { saved.textContent = 'Not saved'; toast('This picture couldn’t be saved. The device may be out of space. Use File, Save As to keep a copy.') })
+    }).catch(() => { saved.textContent = 'Not saved'; toast(trouble('full')) })
   }
   function small(max: number, kind: string, q: number) {
     const k = Math.min(1, max / Math.max(doc.w, doc.h)), c = h('canvas', { width: Math.max(1, Math.round(doc.w * k)), height: Math.max(1, Math.round(doc.h * k)) }), x = c.getContext('2d')!
@@ -926,7 +927,7 @@ function open(desk: ReturnType<typeof desktop>, art: Art, first: Doc) {
     const d = modal('Canvas size', 'small', h('form', { class: 'stack', onsubmit: (e: Event) => {
       e.preventDefault()
       const W = Math.round(+w.value), Q = Math.round(+H.value), old = doc
-      if (!(W >= 16 && Q >= 16 && W <= 4096 && Q <= 4096)) { toast('Each side can be 16 to 4096 pixels.'); return }
+      if (!(W >= 16 && Q >= 16 && W <= 4096 && Q <= 4096)) { toast(trouble('size')); return }
       d.close()
       if (W === old.w && Q === old.h) return
       if (!stretch) return rebuild(W, Q, [1, 0, 0, 1, Math.round((W - old.w) / 2), Math.round((Q - old.h) / 2)], l => doc.tilesFrom(old.read(l), old.w, old.h, Math.round((W - old.w) / 2), Math.round((Q - old.h) / 2)))
@@ -977,13 +978,13 @@ function open(desk: ReturnType<typeof desktop>, art: Art, first: Doc) {
       for (const [i, l] of doc.layers.entries()) files.push([`${String(i + 1).padStart(wide, '0')} ${l.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Layer'}.png`, await encode(doc.read(l), doc.w, doc.h)])
       download(new Blob([zip(files)], { type: 'application/zip' }), file('zip'))
       say(`Saved ${counted(doc.layers.length, 'layer')} as see-through PNG${doc.layers.length > 1 ? 's, numbered from the bottom' : ''}.`)
-    } catch { toast('That didn’t save. Try a smaller canvas.') }
+    } catch { toast(trouble('nosave')) }
   }
   function saveAs(kind: 'png' | 'jpg', clear = false) {
     const c = h('canvas', { width: doc.w, height: doc.h }), x = c.getContext('2d')!
     x.putImageData(new ImageData(clear ? unpapered() : finished(), doc.w, doc.h), 0, 0)
     if (kind === 'jpg') { x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, doc.w, doc.h) }
-    c.toBlob(b => b ? download(b, file(kind)) : toast('That didn’t save. Try a smaller canvas.'), kind === 'png' ? 'image/png' : 'image/jpeg', 0.94)
+    c.toBlob(b => b ? download(b, file(kind)) : toast(trouble('nosave')), kind === 'png' ? 'image/png' : 'image/jpeg', 0.94)
   }
   function saveGif() {
     settle(); stop()
@@ -1042,10 +1043,10 @@ function open(desk: ReturnType<typeof desktop>, art: Art, first: Doc) {
     { name: 'Add a Photo or File...', run: browse },
     { name: 'Save As PNG', keys: 'Ctrl+S', run: () => saveAs('png') }, { name: 'Save As JPEG', run: () => saveAs('jpg') },
     { name: 'Save As PNG Without Paper', run: () => saveAs('png', true) }, { name: 'Save Each Layer As PNG', run: () => void saveLayers() },
-    { name: 'Save to Desktop', run: () => { settle(); void save().then(() => { const had = pinArt(art.id); dispatchEvent(new Event('wp-art')); say(had ? 'Saved. Its icon is already on the desktop.' : 'Saved to the desktop.'); toast(had ? 'Saved. Its icon is already on the desktop.' : 'Saved to the desktop.') }) } },
+    { name: 'Save to Desktop', run: () => { settle(); void save().then(() => { const had = pinArt(art.id); dispatchEvent(new Event('wp-art')); say(had ? 'Saved. Its icon is already on the desktop.' : 'Saved to the desktop.'); toast(had ? 'Saved. Its icon is already on the desktop.' : spoken('saved')) }) } },
     ...wallpaper(() => { const c = h('canvas', { width: doc.w, height: doc.h }); c.getContext('2d')!.putImageData(new ImageData(finished(), doc.w, doc.h), 0, 0); return c }),
     { name: 'Save As Photoshop File', run: () => { finished(); const l = doc.look; doc.look = null; download(new Blob([psd(doc)], { type: 'image/vnd.adobe.photoshop' }), file('psd')); doc.look = l } },
-    { name: 'Save As OpenRaster File', run: () => { finished(); say('Making the file...'); void ora(doc, encode).then(b => { download(new Blob([b], { type: 'image/openraster' }), file('ora')); say('Saved the OpenRaster file.') }, () => toast('That didn’t save. Try a smaller canvas.')) } },
+    { name: 'Save As OpenRaster File', run: () => { finished(); say('Making the file...'); void ora(doc, encode).then(b => { download(new Blob([b], { type: 'image/openraster' }), file('ora')); say('Saved the OpenRaster file.') }, () => toast(trouble('nosave'))) } },
     { name: 'Save As Animated GIF', when: () => film.on && count() > 1, run: saveGif },
     { name: 'Save Animation As Video...', when: () => film.on && count() > 1, run: () => filmBox(flipbook, art.name, true) },
     { name: 'Time-Lapse', run: () => void watch() },

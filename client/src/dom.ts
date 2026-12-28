@@ -1,4 +1,6 @@
 import { chime, flickable } from './feel.ts'
+import { scheme } from './manner.ts'
+import { sprite } from './sprites.ts'
 import { MARKS, SMALL, TOOLS } from './pix.ts'
 
 export type Child = Node | string | number | null | undefined | false | Child[]
@@ -48,9 +50,12 @@ let toaster: HTMLElement | null = null
 /** Says something briefly, with an optional button. Returns a function that removes it early. */
 export function toast(text: string, act?: [string, () => void]) {
   toaster ??= document.body.appendChild(h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' }))
-  const t = toaster.appendChild(h('div', { class: 'toast' }, text, act && h('button', { type: 'button', onclick: () => { gone(); act[1]() } }, act[0])))
+  const s = scheme(), face = h('span', { class: 'sprite', 'aria-hidden': 'true' })
+  face.innerHTML = sprite(s.art)
   const gone = () => t.remove()
-  setTimeout(gone, act ? 6000 : 3500)
+  const t = toaster.appendChild(h('div', { class: 'toast' }, h('div', { class: 'bar' }, h('span', { class: 't' }, face, s.pop), ctl('close', 'Close', () => gone())),
+    h('div', { class: 'says' }, h('p', null, text), act && h('button', { type: 'button', class: 'btn', onclick: () => { gone(); act[1]() } }, act[0]))))
+  setTimeout(gone, act ? 7000 : 4500 + text.length * 20)
   return gone
 }
 

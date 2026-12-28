@@ -1,3 +1,6 @@
+import { booting } from './boot.ts'
+import { trail } from './layer.ts'
+import { oops, say, trouble } from './manner.ts'
 import { CODE_ALPHABET, normaliseCode, prettyCode } from '../../shared/constants.ts'
 import { download, fill, h, modal, store, toast, working } from './dom.ts'
 import { desktop, win } from './desk.ts'
@@ -107,13 +110,15 @@ export function openMenu() {
     toggle('Desktop sounds', 'Windows opening and closing, errors, and the last seconds of a clock', desktopSounds.get(), on => { desktopSounds.set(on); if (on) cue('open') }),
     toggle('Spray can hiss', 'While you hold an airbrush down', hissing.get(), on => { hissing.set(on) }),
     toggle('Keyboard clicks', 'A mechanical clack for every key', typing.get(), on => { typing.set(on); if (on) clack() }),
+    toggle('Boot screen', 'The computer starting up, each time you open the desktop', booting.on, on => { booting.on = on }),
+    toggle('Mouse trail', 'The color scheme’s own shapes fall behind the mouse on the desktop', trail.on, on => { trail.on = on }),
     toggle('Desktop pet', 'Drip walks along your windows', pet.on, on => { pet.on = on }),
     screenPicker(),
     senses.canBuzz && toggle('Vibration', 'A light tap with each sound', senses.buzz, on => { senses.buzz = on; cue('lock') }),
     'DeviceMotionEvent' in window && matchMedia('(pointer: coarse)').matches && toggle('Shake to report a problem', '', store.get('shake') === 'on', async on => { if (on && !(await allowShake())) { toast('Your phone said no to motion access.'); on = false } store.set('shake', on ? 'on' : 'off'); listen() }),
     h('ul', { class: 'acts' }, [
       { name: 'Search everything', run: search, keys: 'Ctrl+K' },
-      { name: 'Show me the hints again', run: () => { relearn(); toast('Hints are back.') } },
+      { name: 'Show me the hints again', run: () => { relearn(); toast(say('hints')) } },
       ...help,
     ].map(c => h('li', null, h('button', { type: 'button', onclick: () => { d.close(); c.run() } }, h('span', null, c.name), 'keys' in c && h('kbd', null, keyName(c.keys!)))))))
 }
@@ -125,7 +130,7 @@ export function joinForm() {
     e.preventDefault()
     const c = normaliseCode(code.value.split('/').pop() ?? '')
     if (c) { form.querySelector('button')!.disabled = true; go(`/r/${c}`) }
-    else { toast('A room code has 8 letters and numbers.'); code.focus() }
+    else { toast(trouble('code')); code.focus() }
   } }, code, h('button', { type: 'submit', class: 'btn' }, 'Join'))
   codeField(code, c => go(`/r/${c}`))
   return form
@@ -160,7 +165,7 @@ export function report() {
     e.preventDefault()
     void working(send, async () => {
       const r = await api('/api/feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text.value, page: address().split('/')[1] || 'home', browser: navigator.userAgent, size: `${innerWidth}×${innerHeight}`, shot: attach.checked ? shot : '' }) }).catch(() => null)
-      if (!r?.ok) { toast(r?.status === 429 ? 'That’s a lot of reports. Give it a minute.' : 'That didn’t send. Your words are still here, so try again in a moment.'); return }
+      if (!r?.ok) { toast(r?.status === 429 ? 'That’s a lot of reports. Give it a minute.' : oops('The message was not sent. It is still in the box, so you can try again.')); return }
       d.close()
       toast('Got it. Thanks for telling us.')
     })
@@ -194,6 +199,7 @@ function shaken(e: DeviceMotionEvent) {
 const MAKER = (import.meta.env.VITE_MAKER_EMAIL as string | undefined)?.trim()
 const JOKES = ['Hey!', 'That tickles.', 'I’m still wet, you know.', 'You’ve got a bit on your finger.', 'Okay, now it’s everywhere.', 'My mother was a primer.', 'You found me. That’s all there is. Go and draw something.']
 const NEWS: [string, string[]][] = [
+  ['Color schemes with a life of their own', ['All 72 have their own wallpaper, sounds, mouse trail, startup screen and way of talking.', 'Each one also brings a small program you won’t find in the others, like a candle, a drum machine, an aquarium or a sticker sheet. Its icon is on the desktop.', 'The computer starts up first, and the desktop opens with no windows in the way. Settings can turn off the boot screen and the mouse trail.']],
   ['Better on phones', ['Paint that mixes, like oil and gouache, keeps up with your hand better on slow phones.', 'Hold a finger on an icon, a title bar or a layer for its menu. iPhones and iPads too.', 'Minesweeper has bigger squares under a finger, and a Tap to Flag button.']],
   ['Pens, sounds and saving', ['Rest your hand on the screen. Once you’ve used a pen, fingers only move the page.', 'Windows open, close and complain out loud. Settings has a switch.', 'Save a picture without its paper, or every layer as its own PNG.']],
   ['Ideas and games', ['Idea Machine: spin up something odd to draw, find shapes in a blot, or get a set of colors. Hold the parts you like.', 'Sketch Timer: draw from your own photos, from 30 seconds to 10 minutes each.', 'Solitaire, Snake, a puzzle cut from your own pictures, and Color Match, which trains your eye.']],
@@ -251,7 +257,7 @@ export function about(): HTMLElement {
   return desk.el
 }
 export function aboutBox() {
-  const d = modal('About Acari Paint', 'small', h('div', { class: 'row version' }, drip('happy', 60), h('div', null, h('p', null, 'Acari Paint'), h('p', null, 'Paint alone. Paint with friends. Paint on a wall with strangers.'), h('p', null, 'The W95FA typeface is by Alina Sava, under the SIL Open Font License.'))),
+  const d = modal('About Acari Paint', 'small', h('div', { class: 'row version' }, drip('happy', 60), h('div', null, h('p', null, 'Acari Paint'), h('p', null, 'A paint program for the Web.'), h('p', null, 'The W95FA typeface is by Alina Sava, under the SIL Open Font License.'))),
     h('div', { class: 'row ends' }, h('button', { type: 'button', class: 'btn main', onclick: () => d.close() }, 'OK')))
 }
 

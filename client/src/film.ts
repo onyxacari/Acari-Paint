@@ -1,3 +1,4 @@
+import { oops } from './manner.ts'
 import { gifMaker } from './art/files.ts'
 import { download, fill, h, modal, store, toast } from './dom.ts'
 import { type Shot, mp4 } from './mp4.ts'
@@ -147,5 +148,5 @@ export function filmBox(open: () => Promise<Reel> | Reel, name: string, loop = f
   const d = modal('Save time-lapse', 'filming', h('div', { class: 'still' }, c), said, meter, form)
   d.addEventListener('close', () => { shut = true })
   paint()
-  Promise.resolve().then(open).then(r => { reel = r; said.textContent = ''; if (!shut) paint() }, () => { if (!shut) { d.close(); toast('There’s nothing to save there yet.') } })
+  Promise.resolve().then(open).then(r => { reel = r; said.textContent = ''; if (!shut) paint() }, () => { if (!shut) { d.close(); toast(oops('There’s nothing to save there yet.')) } })
 }

@@ -1,3 +1,5 @@
+import { say, trouble } from './manner.ts'
+import { said } from './said.ts'
 import { MAX_NAME } from '../../shared/constants.ts'
 import { DAILY_BYTES, DAILY_SIDE, DAY, type Entry, type Wall } from '../../shared/daily.ts'
 import { Doc } from '../../shared/art/doc.ts'
@@ -40,7 +42,7 @@ async function drawIt(w: Wall) {
   const t = task()
   if (t?.day === w.day && (await shelf.all().catch(() => [])).some(a => a.id === t.id)) return go(`/art/${t.id}`)
   const art = freshArt(1200, 1200, w.prompt)
-  try { await shelf.save(art, new Doc(art.w, art.h)) } catch { return void toast('This browser won’t store pictures here. Private windows sometimes block it.') }
+  try { await shelf.save(art, new Doc(art.w, art.h)) } catch { return void toast(trouble('nostore')) }
   store.set('daily-art', JSON.stringify({ id: art.id, day: w.day, prompt: w.prompt, rule: w.rule } satisfies Task))
   go(`/art/${art.id}`)
 }
@@ -65,7 +67,7 @@ async function forWall(from: HTMLCanvasElement): Promise<string | null> {
 }
 async function handIn(t: Task, from: HTMLCanvasElement) {
   const pic = await forWall(from)
-  if (!pic) { cue('no'); return void toast('It’s still blank. Draw something first.') }
+  if (!pic) { cue('no'); return void toast(trouble('blank')) }
   const name = h('input', { type: 'text', value: store.get('name') ?? '', maxlength: String(MAX_NAME), placeholder: 'Someone', 'aria-label': 'Name on the wall', autocomplete: 'nickname' })
   const problem = h('p', { class: 'wrong', role: 'alert', hidden: true }), ok: HTMLButtonElement = h('button', { type: 'submit', class: 'btn main' }, 'Hand It In')
   const d = modal('Hand It In', 'small handin', h('form', { class: 'stack', onsubmit: (e: Event) => { e.preventDefault(); void working(ok, async () => {
@@ -76,7 +78,7 @@ async function handIn(t: Task, from: HTMLCanvasElement) {
     if (name.value.trim()) store.set('name', name.value.trim())
     d.close()
     cue('win')
-    toast('It’s on the wall.')
+    toast(say('hung'))
     go(`/daily/${t.day}`)
   }) } }, h('img', { src: pic, alt: 'Your picture' }), h('label', { class: 'stack' }, 'Sign it', name), h('p', { class: 'muted' }, 'Everyone can see the wall. You get one picture a day: handing in another swaps it, and you can take it down whenever you like.'), problem,
   h('div', { class: 'row ends' }, ok, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'))))
@@ -89,7 +91,7 @@ export function todayLine() {
   const el = h('div', { class: 'today', hidden: true })
   void fetchWall().then(w => {
     if (!w) return
-    fill(el, h('span', null, h('b', null, 'Today: '), w.prompt), h('button', { type: 'button', class: 'btn', onclick: () => go('/daily') }, w.entries.length ? `See the Wall (${w.entries.length})` : 'Take a Look'))
+    fill(el, h('span', null, said('b', () => `${say('today')} `), w.prompt), h('button', { type: 'button', class: 'btn', onclick: () => go('/daily') }, w.entries.length ? `See the Wall (${w.entries.length})` : 'Take a Look'))
     el.hidden = false
   }, () => {})
   return el

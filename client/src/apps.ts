@@ -19,5 +19,3 @@ export const apps = {
   want(path: string) { wanted = path },
   wanted() { const w = wanted; wanted = ''; return w },
 }
-/** Whether the desktop has been shown in this tab before, so windows closed on it stay closed. */
-export function seenHome() { try { const was = sessionStorage.getItem('wp.home'); sessionStorage.setItem('wp.home', 'yes'); return !!was } catch { return false } }

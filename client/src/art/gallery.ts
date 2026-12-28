@@ -1,3 +1,5 @@
+import { say, trouble } from '../manner.ts'
+import { said } from '../said.ts'
 import { win } from '../desk.ts'
 import { ago, fill, h, modal, store, toast, working } from '../dom.ts'
 import { faces, filed, filing } from '../cabinet.ts'
@@ -30,13 +32,13 @@ export async function newAnimation() {
   for (const l of doc.layers) doc.unsaved.add(l.id)
   await shelf.save(art, doc).then(() => go(`/art/${art.id}`), failed)
 }
-const failed = () => toast('This browser won’t store pictures here. Private windows sometimes block it.')
+const failed = () => toast(trouble('nostore'))
 export function customSize() {
   const w = h('input', { type: 'text', inputmode: 'numeric', value: '2000', 'aria-label': 'Width' }), H = h('input', { type: 'text', inputmode: 'numeric', value: '1500', 'aria-label': 'Height' })
   const d = modal('New canvas', 'small', h('form', { class: 'stack', onsubmit: (e: Event) => {
     e.preventDefault()
     const a = Math.round(+w.value), b = Math.round(+H.value)
-    if (!(a >= 16 && b >= 16 && a <= 4096 && b <= 4096)) { toast('Each side can be 16 to 4096 pixels.'); return }
+    if (!(a >= 16 && b >= 16 && a <= 4096 && b <= 4096)) { toast(trouble('size')); return }
     d.close()
     void newArt(a, b).catch(failed)
   } }, h('div', { class: 'row' }, w, 'by', H), h('div', { class: 'row ends' }, h('button', { type: 'submit', class: 'btn main' }, 'Create'), h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'))))
@@ -49,7 +51,7 @@ export function importArt() {
 }
 export async function openPicture(f: File) { const id = await takePicture(f); if (id) go(`/art/${id}`) }
 /** Saves a picture from a room as one of your own, with an icon on the desktop. */
-export async function toDesktop(f: File) { const id = await takePicture(f); if (!id) return; pinArt(id); toast('Saved to your desktop and gallery.', ['Open', () => go(`/art/${id}`)]) }
+export async function toDesktop(f: File) { const id = await takePicture(f); if (!id) return; pinArt(id); toast(say('saved'), ['Open', () => go(`/art/${id}`)]) }
 /** The two commands old Paint had. */
 export const wallpaper = (pic: () => HTMLCanvasElement): Command[] => [{ name: 'Set as Wallpaper (Tiled)', run: () => void setPicture(pic(), 'tile') }, { name: 'Set as Wallpaper (Centered)', run: () => void setPicture(pic(), 'center') }]
 /** Turns a file into a picture in the gallery. */
@@ -84,7 +86,7 @@ async function takePicture(f: File): Promise<string | null> {
     try { await shelf.save(art, doc) } catch { failed(); return null }
     dispatchEvent(new Event('wp-art'))
     return art.id
-  } catch { toast('That file isn’t a picture this browser can open.'); return null }
+  } catch { toast(trouble('badpic')); return null }
 }
 
 /** Set while the first picture is being put in, so it can't be put in twice. */
@@ -127,7 +129,7 @@ export function gallery() {
     const every = await shelf.all().catch(() => null)
     const all = every && every.filter(a => !filing.get(`art:${a.id}`)?.whole)
     if (gone) return
-    if (!all) { fill(list, h('li', { class: 'none' }, 'This browser won’t store pictures here. Private windows sometimes block it.')); return }
+    if (!all) { fill(list, h('li', { class: 'none' }, trouble('nostore'))); return }
     // Only the smiley comes with the app. Other pictures it once put up are gone for good, wherever they were put. One that's been painted on belongs to its painter, so that goes to the Recycle Bin.
     const had = store.get('art-sample'), only = had === 'only', extra = every!.filter(a => isLake(a) || isExtra(a) || !only && likeLake(a)).filter(a => !only || !a.strokes), smileyDue = had === 'yes' || (!had && !every!.length)
     if (!painting && (!only || extra.length)) {
@@ -148,13 +150,13 @@ export function gallery() {
     if (gone || turn !== turns) return
     tally.textContent = all.length === 1 ? '1 picture' : `${all.length} pictures`
     urls.splice(0).forEach(u => URL.revokeObjectURL(u))
-    fill(list, all.length ? all.map((a, i) => card(a, pics[i])) : h('li', { class: 'none' }, 'Bare walls. Pick a size up there and fix that.'))
+    fill(list, all.length ? all.map((a, i) => card(a, pics[i])) : h('li', { class: 'none' }, said('span', () => say('bare'))))
   }
   function card(a: Art, pic: Blob | null) {
     const u = pic ? URL.createObjectURL(pic) : ''
     if (u) urls.push(u)
     const more: HTMLButtonElement = h('button', { type: 'button', class: 'ib tiny solid', 'aria-label': `More for ${a.name}`, 'aria-haspopup': 'menu', onclick: () => dropMenu(more, [
-      { name: 'Open', run: () => go(`/art/${a.id}`) }, { name: 'Rename...', run: () => rename(a) }, { name: 'Put on Desktop', run: () => toast(pinArt(a.id) ? 'It’s already on the desktop.' : 'It’s on the desktop.') }, { name: 'Duplicate', run: () => void shelf.copy(a.id).then(show, failed) }, null, { name: 'Delete', run: () => remove(a) }]) }, '...')
+      { name: 'Open', run: () => go(`/art/${a.id}`) }, { name: 'Rename...', run: () => rename(a) }, { name: 'Put on Desktop', run: () => toast(pinArt(a.id) ? 'It’s already on the desktop.' : say('desk')) }, { name: 'Duplicate', run: () => void shelf.copy(a.id).then(show, failed) }, null, { name: 'Delete', run: () => remove(a) }]) }, '...')
     return h('li', null, h('button', { type: 'button', class: 'work', onclick: () => go(`/art/${a.id}`) }, h('span', { class: 'print2' }, u ? h('img', { src: u, alt: '', draggable: 'false' }) : h('i', { style: `aspect-ratio:${a.w}/${a.h}` })), h('span', { class: 'who' }, a.name), h('small', null, `${a.w}x${a.h}, ${ago(a.at)}`)), more)
   }
   function rename(a: Art) {
@@ -166,7 +168,7 @@ export function gallery() {
     filing.bin([`art:${a.id}`], true)
     filed()
     void show()
-    toast(`Moved “${a.name}” to the Recycle Bin.`, ['Undo', () => { filing.restore([`art:${a.id}`]); filed(); void show() }])
+    toast(say('trash', a.name), ['Undo', () => { filing.restore([`art:${a.id}`]); filed(); void show() }])
   }
   const el = win({ title: 'Paint - Gallery', cls: 'studio shelf', pic: 'paint', app: '/#paint', status: h('div', { class: 'statusbar' }, tally, h('span', { class: 'size' }, 'My Pictures')), menu: menubar('File', 'View', 'Colors', 'Help') }, start, todayLine(), list)
   el.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault() })

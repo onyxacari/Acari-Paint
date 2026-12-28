@@ -1,3 +1,4 @@
+import { trouble } from '../manner.ts'
 import { fill, h, toast } from '../dom.ts'
 import type { RGB } from '../../../shared/art/doc.ts'
 import { hex } from './color.ts'
@@ -90,7 +91,7 @@ export function references(o: RefHost) {
     })
     view.addEventListener('wheel', e => { e.preventDefault(); const a = spot(e); cam.z = Math.max(0.05, Math.min(30, cam.z * Math.exp(-e.deltaY * 0.0015))); const b = spot(e); cam.x += a.x - b.x; cam.y += a.y - b.y; draw() }, { passive: false })
     const put = async (f: Blob) => {
-      try { const b = await createImageBitmap(f); if (dead) return b.close(); take(b, b.width, b.height); b.close(); k.live = false; k.pic = f; bars(); work(); keep() } catch { toast('That file isn’t a picture this browser can open.') }
+      try { const b = await createImageBitmap(f); if (dead) return b.close(); take(b, b.width, b.height); b.close(); k.live = false; k.pic = f; bars(); work(); keep() } catch { toast(trouble('badpic')) }
     }
     const browse = () => { const i = h('input', { type: 'file', accept: 'image/*' }); i.onchange = () => { const f = i.files?.[0]; if (f) void put(f) }; i.click() }
     function bars() {

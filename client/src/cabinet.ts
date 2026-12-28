@@ -1,3 +1,4 @@
+import { scheme } from './manner.ts'
 import { prettyCode } from '../../shared/constants.ts'
 import { Raster, seen } from '../../shared/raster.ts'
 import { apps } from './apps.ts'
@@ -65,7 +66,7 @@ async function face(a: Art) {
 }
 export const pictureCount = () => [...faces.keys()].filter(id => kindOf(id) === 'art' && !filing.get(id)?.whole).length
 export function nameOf(i: Item) {
-  if (i.kind === 'app') return ({ paint: 'Paint', rooms: 'Rooms', plaza: 'Plaza', daily: 'Daily', bin: 'Recycle Bin', ideas: 'Ideas', timer: 'Sketch Timer', games: 'Games', amp: 'Drip Amp', notes: 'Notepad', help: 'Help' } as Record<string, string>)[i.ref]
+  if (i.kind === 'app') return ({ toy: scheme().toy.name, paint: 'Paint', rooms: 'Rooms', plaza: 'Plaza', daily: 'Daily', bin: 'Recycle Bin', ideas: 'Ideas', timer: 'Sketch Timer', games: 'Games', amp: 'Drip Amp', notes: 'Notepad', help: 'Help' } as Record<string, string>)[i.ref]
   if (i.kind === 'art') return faces.get(i.id)?.name ?? i.name ?? 'Picture'
   return i.name ?? (i.kind === 'folder' ? 'New Folder' : prettyCode(i.ref))
 }

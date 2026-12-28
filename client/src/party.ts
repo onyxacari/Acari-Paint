@@ -1,3 +1,4 @@
+import { oops } from './manner.ts'
 import { ROOM_H, ROOM_W } from '../../shared/constants.ts'
 import type { Book, Entry, Page, RoomInfo, Task } from '../../shared/protocol.ts'
 import { bar } from './desk.ts'
@@ -32,7 +33,7 @@ export async function watch(d: { id: string; word: string; artist: string }) {
     const p = drawingPlayer(await loadDrawing(`/api/replay/round/${d.id}`), `${d.word} by ${d.artist}`)
     const m = modal(`${d.word} by ${d.artist}`, 'watch', h('div', { class: 'sheetwrap' }, p.board.el), p.bar)
     m.addEventListener('close', p.destroy)
-  } catch { toast('That replay could not be loaded.') }
+  } catch { toast(oops('That replay could not be loaded.')) }
 }
 /** Three sheets joined into one figure. Each overlaps the last by the strip its artist could see. */
 async function figure(b: Book) {

@@ -1,3 +1,4 @@
+import { oops, say } from './manner.ts'
 import { chatlog } from './chatlog.ts'
 import { closeMini, mini, refit, win } from './desk.ts'
 import { download, fill, h, store, toast } from './dom.ts'
@@ -82,7 +83,7 @@ export function player() {
   mini('amp', () => {
     const screen = h('canvas', { width: 76, height: 18, 'aria-hidden': 'true' }), clock = h('span', { class: 'at' }), name = h('span', { class: 'song' }), data = new Uint8Array(64), peaks = new Float32Array(19)
     const press = (label: string, cls: string, run: () => void) => h('button', { type: 'button', class: `btn ${cls}`, 'aria-label': label, title: label, onclick: run }, h('i'))
-    const go = press('Play', 'go', () => { if (!senses.sound) { senses.sound = true; toast('Sounds are back on.') } music.on = true; music.check() })
+    const go = press('Play', 'go', () => { if (!senses.sound) { senses.sound = true; toast(say('sound')) } music.on = true; music.check() })
     const list = h('ol', { class: 'tracks' }), loud = h('input', { type: 'range', min: '0', max: '100', value: String(senses.volume), 'aria-label': 'Volume', oninput: () => { senses.volume = +loud.value } }), tone = h('input', { type: 'range', min: '0', max: '100', value: String(music.tone), 'aria-label': 'Tone', oninput: () => { music.tone = +tone.value } })
     const dust = h('input', { type: 'checkbox', checked: music.crackle, onchange: () => { music.crackle = dust.checked } })
     const start = (i: number) => { music.pick(i); go.click() }
@@ -136,7 +137,7 @@ export function notepad(chat = false) {
       for (const p of [page, log]) p.style.whiteSpace = wrap ? 'pre-wrap' : 'pre'
     }
     const text = () => showing === 'notes' ? page.value : chatlog.lines.join('\r\n')
-    const open = () => { const i = h('input', { type: 'file', accept: '.txt,.md,text/plain' }); i.onchange = async () => { const f = i.files?.[0]; if (!f) return; if (f.size > 1e6) return void toast('That file is too long for Notepad.'); const was = page.value; showing = 'notes'; paint(); page.value = await f.text(); store.set('notes', page.value); if (was.trim()) toast(`Opened ${f.name}.`, ['Undo', () => { page.value = was; store.set('notes', was) }]) }; i.click() }
+    const open = () => { const i = h('input', { type: 'file', accept: '.txt,.md,text/plain' }); i.onchange = async () => { const f = i.files?.[0]; if (!f) return; if (f.size > 1e6) return void toast(oops('That file is too long for Notepad.')); const was = page.value; showing = 'notes'; paint(); page.value = await f.text(); store.set('notes', page.value); if (was.trim()) toast(`Opened ${f.name}.`, ['Undo', () => { page.value = was; store.set('notes', was) }]) }; i.click() }
     const clear = () => { const was = page.value; showing = 'notes'; paint(); page.value = ''; store.set('notes', ''); page.focus(); if (was.trim()) toast('Started a new page.', ['Undo', () => { page.value = was; store.set('notes', was) }]) }
     const heard = () => { if (showing === 'chat') hear(); const t = tabs.lastElementChild; if (t && chatlog.code) t.textContent = `Room ${chatlog.code}` }
     addEventListener('wp-chat', heard)

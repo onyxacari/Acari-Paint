@@ -1,3 +1,6 @@
+import { say, scheme, trouble } from './manner.ts'
+import { sprite } from './sprites.ts'
+import { openToy } from './toys.ts'
 import { away, front, picture, win, windowMenu } from './desk.ts'
 import { apps } from './apps.ts'
 import { ago, copy, count, fill, h, modal, toast } from './dom.ts'
@@ -30,12 +33,14 @@ function about(i: Item) {
   if (i.ref === 'rooms') { const n = filing.items('desk').concat(filing.items(OLDER)).filter(x => x.kind === 'room').length; return n ? `Private Rooms, ${count(n, 'recent room')}` : 'Private Rooms' }
   if (i.ref === 'bin') { const n = filing.items('bin').length; return n ? `Recycle Bin, ${count(n, 'item')}` : 'Recycle Bin, empty' }
   if (i.ref === 'ideas' || i.ref === 'timer' || i.ref === 'games' || i.ref === 'amp' || i.ref === 'notes' || i.ref === 'help') return { ideas: 'Idea Machine, for when you don’t know what to draw', timer: 'Timed sketching from your own photos', games: 'Solitaire, Minesweeper, Snake and more', amp: 'Drip Amp, the music player', notes: 'Notepad, kept in this browser', help: 'Help, keys and privacy' }[i.ref]
+  if (i.ref === 'toy') return `${scheme().toy.name}, only in this color scheme`
   if (i.ref === 'daily') return 'Today’s prompt, and the wall'
   return 'The Plaza'
 }
+const toyFace = () => { const e = h('span', { class: 'art own', 'aria-hidden': 'true' }); e.innerHTML = sprite(scheme().art); return e }
 function icon(i: Item) {
   const face = faces.get(i.id)
-  const pic = i.kind === 'app' ? picture(({ paint: 'paint', rooms: 'phones', plaza: 'globe', daily: 'daily', ideas: 'ideas', timer: 'timer', games: 'games', amp: 'amp', notes: 'notes', help: 'help', bin: filing.items('bin').length ? 'full' : 'trash' } as const)[i.ref as 'paint'])
+  const pic = i.ref === 'toy' && i.kind === 'app' ? toyFace() : i.kind === 'app' ? picture(({ paint: 'paint', rooms: 'phones', plaza: 'globe', daily: 'daily', ideas: 'ideas', timer: 'timer', games: 'games', amp: 'amp', notes: 'notes', help: 'help', bin: filing.items('bin').length ? 'full' : 'trash' } as const)[i.ref as 'paint'])
     : i.kind === 'art' ? h('span', { class: 'art photo', 'aria-hidden': 'true' }, face?.dots && h('img', { src: face.dots, alt: '', draggable: 'false' }))
     : i.kind === 'folder' ? picture('folder') : h('span', { class: 'art', 'aria-hidden': 'true' }, picture(FILE && i.kind === 'room' ? 'phones' : 'folder'), face?.url && h('img', { class: 'peek', src: face.url, alt: '', draggable: 'false' }))
   const n = i.kind === 'folder' ? filing.items(i.id).length : 0
@@ -76,7 +81,9 @@ export function field(where: string, box: HTMLElement, desk: Ground) {
     if (i.kind === 'room') go(`/r/${i.ref}`)
     else if (i.kind === 'drawing') go(`/d/${i.ref}`)
     else if (i.kind === 'art') go(`/art/${i.ref}`)
-    else if (i.ref === 'plaza' || i.ref === 'daily') go(`/${i.ref}`)
+    else if (i.ref === 'daily') go('/daily')
+    else if (i.ref === 'plaza') openHome('/#plaza')
+    else if (i.ref === 'toy') openToy()
     else if (i.ref === 'ideas') ideas()
     else if (i.ref === 'timer') timer()
     else if (i.ref === 'games') games()
@@ -91,7 +98,7 @@ export function field(where: string, box: HTMLElement, desk: Ground) {
     const gone = filing.bin(l.map(i => i.id))
     if (!gone.length) { cue('no'); toast(l[0].id === OLDER ? 'Older Rooms fills up by itself, so it can’t be deleted.' : `${nameOf(l[0])} has to stay on the desktop.`); return }
     filed()
-    toast(`Moved ${gone.length === 1 ? nameOf(l.find(i => i.id === gone[0])!) : count(gone.length, 'item')} to the Recycle Bin.`, ['Undo', () => { filing.restore(gone); filed() }])
+    toast(say('trash', gone.length === 1 ? nameOf(l.find(i => i.id === gone[0])!) : count(gone.length, 'item')), ['Undo', () => { filing.restore(gone); filed() }])
   }
   function rename(i = chosen()[0]) {
     if (!i || where === 'bin') return
@@ -135,7 +142,7 @@ export function field(where: string, box: HTMLElement, desk: Ground) {
     if (where === 'bin') return [{ name: 'Restore', bold: true, run: () => putBack(l.map(x => x.id)) }, null, { name: 'Delete...', keys: 'Del', run: () => remove(l) }, null, { name: 'Properties', run: () => details(i), off: many }]
     const out: Line[] = [{ name: 'Open', bold: true, run: () => open(l) }]
     if (i.id === 'app:bin') return [...out, { name: 'Empty Recycle Bin...', run: emptyBin, off: !filing.items('bin').length }]
-    if (i.kind === 'room' && !many) out.push({ name: 'Copy Invite Link', run: () => void shareOrigin().then(o => copy(`${o}/r/${prettyCode(i.ref)}`)).then(() => toast('Copied the invite link.')) })
+    if (i.kind === 'room' && !many) out.push({ name: 'Copy Invite Link', run: () => void shareOrigin().then(o => copy(`${o}/r/${prettyCode(i.ref)}`)).then(() => toast(say('copied'))) })
     if (i.kind === 'art' && !many) out.push({ name: 'Set as Wallpaper', run: () => void wallFrom(i.ref) })
     if (where !== 'desk') out.push({ name: 'Move to Desktop', run: () => { filing.move(l.map(x => x.id), 'desk'); filed() } })
     if (i.kind === 'app') return [...out, null, { name: 'Properties', run: () => details(i), off: many }]
@@ -342,7 +349,7 @@ function details(i: Item) {
 }
 async function wallFrom(id: string) {
   const got = await shelf.load(id).catch(() => null)
-  if (!got) return toast('That picture couldn’t be opened.')
+  if (!got) return toast(trouble('badpic'))
   const { doc } = got, c = h('canvas', { width: doc.w, height: doc.h })
   c.getContext('2d')!.putImageData(new ImageData(doc.flat(), doc.w, doc.h), 0, 0)
   await setPicture(c, 'tile')

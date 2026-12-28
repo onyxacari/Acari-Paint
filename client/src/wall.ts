@@ -1,6 +1,8 @@
 import { h } from './dom.ts'
+import type { Lay } from './schemes.ts'
+import { type Sprite, SPRITES } from './sprites.ts'
 
-export interface Wall { kind: string; stops: string[] }
+export interface Wall { kind: string; stops: string[]; /** A little picture printed over it, and its three colors. */ art?: Sprite; lay?: Lay; ink?: string[] }
 const PX = 3
 /** The classic 8 by 8 dither pattern, as thresholds from 0 to 1. */
 const BAYER = (() => {
@@ -95,7 +97,19 @@ export function paintWall(c: HTMLCanvasElement, wall: Wall, w: number, h: number
     else c = pick(main, v * 0.82 + u * 0.18, x, y)
     out[y * W + x] = c
   }
+  if (wall.art && wall.lay && wall.ink) print(out, W, H, wall.art, wall.lay, wall.ink)
   ctx.putImageData(img, 0, 0)
+}
+/** Prints the scheme's picture on the paper: scattered, in rows, checked, striped, or once and very large. It's kept faint, so icons still read. */
+function print(out: Uint32Array, W: number, H: number, art: Sprite, lay: Lay, ink: string[]) {
+  const rows = SPRITES[art].split('/'), pots: Record<string, number[]> = { a: rgb(ink[0]), b: rgb(ink[1]), c: rgb(ink[2]), k: [0, 0, 0], w: [255, 255, 255] }
+  const mix = (x: number, y: number, c: number[], k: number) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x, v = out[i], r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255; out[i] = (255 << 24) | (Math.round(b + (c[2] - b) * k) << 16) | (Math.round(g + (c[1] - g) * k) << 8) | Math.round(r + (c[0] - r) * k) }
+  const stamp = (X: number, Y: number, z: number, k: number) => rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') for (let j = 0; j < z; j++) for (let i = 0; i < z; i++) mix(X + x * z + i, Y + y * z + j, pots[ch], k) }))
+  if (lay === 'big') { const z = Math.max(3, Math.floor(Math.min(W, H) / 13)); stamp(Math.round((W - 9 * z) / 2), Math.round((H - 9 * z) / 2), z, 0.26) }
+  else if (lay === 'toss') { for (let y = 0; y * 25 < H + 25; y++) for (let x = 0; x * 28 < W + 28; x++) if (hash(x + 3, y + 7) > 0.3) stamp(x * 28 + Math.floor(hash(x, y) * 17) - 8, y * 25 + Math.floor(hash(y, x + 9) * 14) - 7, hash(x + 1, y) > 0.88 ? 2 : 1, 0.4) }
+  else if (lay === 'brick') { for (let y = 0; y * 17 < H; y++) for (let x = -1; x * 26 < W; x++) stamp(x * 26 + (y % 2) * 13 + 4, y * 17 + 4, 1, 0.36) }
+  else if (lay === 'check') { for (let y = 0; y * 15 < H; y++) for (let x = 0; x * 15 < W; x++) if ((x + y) % 2) { for (let j = 0; j < 15; j++) for (let i = 0; i < 15; i++) mix(x * 15 + i, y * 15 + j, pots.a, 0.16) } else stamp(x * 15 + 3, y * 15 + 3, 1, 0.45) }
+  else if (lay === 'stripe') { for (let x = 0; x * 17 < W; x++) if (x % 2) { for (let y = 0; y < H; y++) for (let i = 0; i < 17; i++) mix(x * 17 + i, y, pots.a, i === 0 || i === 16 ? 0.4 : 0.18) } else for (let y = 0; y * 19 < H; y++) stamp(x * 17 + 4, y * 19 + (x % 4 ? 12 : 3), 1, 0.45) }
 }
 
 /** Draws someone's own picture as wallpaper. `scale` shrinks everything, for a preview. */
