@@ -1,6 +1,7 @@
 import themes from './themes.json'
 import { h, modal, store, toast } from './dom.ts'
-import { setScheme } from './manner.ts'
+import { plain, scheme, setScheme } from './manner.ts'
+import { spriteUrl } from './sprites.ts'
 import { schemeOf } from './schemes.ts'
 import { type Wall, hang, paintWall } from './wall.ts'
 import { shelf } from './art/shelf.ts'
@@ -50,6 +51,12 @@ export function applyTheme() {
   apply(document.documentElement, current, mode)
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', current.modes[mode].card)
   document.documentElement.dataset.mode = mode
+  document.documentElement.dataset.voice = scheme().voice
+  document.documentElement.toggleAttribute('data-plain', plain())
+  document.documentElement.style.setProperty('--art', spriteUrl(scheme().art, hues().ink))
+  // On a dark window, black parts have to be gray to show.
+  document.documentElement.style.setProperty('--mark', spriteUrl(scheme().art, hues().ink, 0, hues().dark ? '#9a94a3' : '#000'))
+  document.documentElement.style.setProperty('--arts', spriteUrl(scheme().art, hues().ink, 1))
   const image = paper.now.kind === 'picture' && paper.image, wall = wallNow(image || paper.now.kind !== 'picture' ? paper.now : { kind: 'scheme', fit: 'tile' })
   document.documentElement.dataset.wall = image ? 'picture' : wall.kind
   hang(image ? { image, fit: paper.now.fit, back: wallNow({ kind: 'none', fit: 'tile' }) } : wall)
@@ -89,6 +96,8 @@ export const paper = {
     try { paper.image = await createImageBitmap(got); blob = got; if (chosen.kind === 'picture') applyTheme() } catch { /* not a picture any more */ }
   },
 }
+/** The colors being worn, for the games to draw with. */
+export const hues = () => { const c = current.modes[mode]; return { ink: [c.accent, c.a2, c.a3], paper: c.paper, dark: mode === 'dark' } }
 export const currentTheme = () => current.name
 export const isDark = () => mode === 'dark'
 export function setDark(on: boolean) { mode = on ? 'dark' : 'light'; store.set('shade', mode); applyTheme() }

@@ -1,4 +1,4 @@
-import { oops, say } from './manner.ts'
+import { oops, say, quip } from './manner.ts'
 import { chatlog } from './chatlog.ts'
 import { closeMini, mini, refit, win } from './desk.ts'
 import { download, fill, h, store, toast } from './dom.ts'
@@ -22,6 +22,7 @@ export function minesweeper() {
     const face = h('button', { type: 'button', class: 'btn smiley', 'aria-label': 'New game', title: 'New game', onclick: () => deal() })
     const led = (n: number) => n < 0 ? `-${String(-n).padStart(2, '0')}` : String(Math.min(999, n)).padStart(3, '0')
     const best = (l: Level) => Number(store.get(`mines-${l}`)) || 0
+    const secs = (n: number) => `${n} ${n === 1 ? 'second' : 'seconds'}`
     const count = () => { spent = Math.floor((Date.now() - began) / 1000); time.textContent = led(spent) }
     function deal() {
       const [w, H, n] = LEVELS[level]
@@ -52,7 +53,7 @@ export function minesweeper() {
         clearInterval(tick); count()
         cue(m.state === 'won' ? 'win' : 'no')
         const t = Math.max(1, spent)
-        if (m.state === 'won') { const record = !best(level) || t < best(level); if (record) store.set(`mines-${level}`, String(t)); toast(record ? `Cleared in ${t} seconds, your best on ${level}.` : `Cleared in ${t} seconds. Your best is ${best(level)}.`) }
+        if (m.state === 'won') { const record = !best(level) || t < best(level); if (record) store.set(`mines-${level}`, String(t)); toast(`${quip('mines')} ${level}, ${secs(t)}. ${record ? quip('best') : `Your best is ${secs(best(level))}.`}`) }
       }
       paint()
     }

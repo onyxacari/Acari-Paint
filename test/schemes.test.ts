@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { SCHEMES } from '../client/src/schemes.ts'
 import { SPRITES } from '../client/src/sprites.ts'
+import { PARTS_OF, PATTER, type Part } from '../client/src/patter.ts'
 import { VOICES, lineOf } from '../client/src/voice.ts'
 
 const themes = JSON.parse(readFileSync(new URL('../client/src/themes.json', import.meta.url), 'utf8')) as { id: string }[]
@@ -26,4 +27,16 @@ test('little pictures are nine by nine', () => {
 })
 test('drum patterns have four rows of eight', () => {
   for (const s of Object.values(SCHEMES)) if (s.toy.is === 'beat') assert.match(s.toy.steps, /^([x.]{8} ){3}[x.]{8}$/, s.toy.name)
+})
+test('every voice has a full set of lines for the games, rooms and Help', () => {
+  assert.deepEqual(Object.keys(PATTER).sort(), Object.keys(VOICES).sort())
+  for (const [v, l] of Object.entries(PATTER)) {
+    assert.equal(l.length, PARTS_OF.length, v)
+    const of = (k: Part) => l[PARTS_OF.indexOf(k)]
+    for (const k of PARTS_OF) assert.equal(of(k).includes('{x}'), k === 'got' || k === 'wins' || k === 'vote', `${v} ${k}`)
+    // Another sentence comes right after these.
+    for (const k of ['cards', 'mines', 'splat', 'pause', 'puzzle', 'enter', 'back', 'alone'] as const) assert.match(of(k), /[.!?()*/♪☆♥]$/, `${v} ${k}: ${of(k)}`)
+    assert.equal(of('jokes').split('|').length >= 5, true, v)
+    assert.match(of('pick'), /word/i, v)
+  }
 })

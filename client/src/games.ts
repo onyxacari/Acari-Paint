@@ -1,7 +1,10 @@
-import { trouble } from './manner.ts'
+import { plain, quip, scheme, trouble } from './manner.ts'
+import { currentTheme, hues, onTheme } from './theme.ts'
+import { said as spoken } from './said.ts'
+import { type Sprite, stampOn } from './sprites.ts'
 import { shelf } from './art/shelf.ts'
 import { away, closeMini, mini, picture, refit, win } from './desk.ts'
-import { fill, h, store, toast } from './dom.ts'
+import { count, fill, h, store, toast } from './dom.ts'
 import { calm, cue } from './feel.ts'
 import { menuButton, minesweeper } from './minis.ts'
 import { type Pile, type RGB, Slide, Snake, Solitaire, type Turn, closeness, critique, fromHsv, rank, red, suit } from './play.ts'
@@ -48,7 +51,7 @@ export function solitaire() {
       if (g.easy) kids.push(h('button', { type: 'button', class: 'btn main easy', onclick: finish }, 'Finish It'))
       fill(board, kids)
       if (focus) (focus === 'deck' ? board.querySelector<HTMLElement>('.deck') : board.querySelector<HTMLElement>(`[data-c="${focus}"]`))?.focus()
-      said.textContent = g.won ? 'Done!' : `${g.moves} ${g.moves === 1 ? 'move' : 'moves'}`
+      said.textContent = g.won ? quip('cards') : `${g.moves} ${g.moves === 1 ? 'move' : 'moves'}`
     }
     function did(ok: boolean) {
       if (!ok) { cue('no'); return }
@@ -62,12 +65,12 @@ export function solitaire() {
       const s = Math.max(1, Math.round((Date.now() - began) / 1000)), old = best('cards'), top = !old || s < old
       if (top) store.set('best-cards', String(s))
       const say = (n: number) => n < 60 ? `${n} seconds` : `${Math.floor(n / 60)} min ${n % 60} s`
-      toast(top ? `Every card is home, in ${say(s)}. Your best yet.` : `Every card is home, in ${say(s)}. Your best is ${say(old)}.`)
+      toast(`${quip('cards')} ${count(g.moves, 'move')}, ${say(s)}. ${top ? quip('best') : `Your best is ${say(old)}.`}`)
       if (!calm()) bounce()
     }
     /** What everyone remembers. */
     function bounce() {
-      const c = h('canvas', { width: W, height: H, class: 'bounce', 'aria-hidden': 'true' }), x = c.getContext('2d')!; board.append(c)
+      const c = h('canvas', { width: W, height: H, class: 'bounce', 'aria-hidden': 'true' }), x = c.getContext('2d')!, own = !plain(); board.append(c)
       let k = 0, at = { x: 0, y: 0, vx: 0, vy: 0, c: 0 }
       const send = () => { const i = k % 4; at = { x: colX(3 + i), y: gap, vx: (Math.random() * 3 + 1.2) * (Math.random() < 0.7 ? -1 : 1), vy: -Math.random() * 3, c: i * 13 + 12 - Math.floor(k / 4) }; k++ }
       send()
@@ -77,7 +80,7 @@ export function solitaire() {
           at.x += at.vx; at.y += at.vy; at.vy += 0.35
           if (at.y > H - ch) { at.y = H - ch; at.vy *= -0.82 }
           const X = Math.round(at.x), Y = Math.round(at.y)
-          x.fillStyle = '#000'; x.fillRect(X, Y, cw, ch); x.fillStyle = '#fff'; x.fillRect(X + 1, Y + 1, cw - 2, ch - 2); x.fillStyle = red(at.c) ? '#d00000' : '#000'; x.font = '12px W95FA'; x.fillText(RANKS[rank(at.c)], X + 4, Y + 13); x.fillRect(X + cw / 2 - 4, Y + ch / 2 - 4, 8, 8)
+          x.fillStyle = '#000'; x.fillRect(X, Y, cw, ch); x.fillStyle = '#fff'; x.fillRect(X + 1, Y + 1, cw - 2, ch - 2); x.fillStyle = red(at.c) ? '#d00000' : '#000'; x.font = '12px W95FA'; x.fillText(RANKS[rank(at.c)], X + 4, Y + 13); if (own) stampOn(x, scheme().art, hues().ink, X + Math.floor(cw / 2) - 9, Y + Math.floor(ch / 2) - 7, 2); else x.fillRect(X + cw / 2 - 4, Y + ch / 2 - 4, 8, 8)
           if (at.x < -cw || at.x > W) { if (k >= 52) return; send() }
         }
         run = requestAnimationFrame(frame)
@@ -129,7 +132,9 @@ export function solitaire() {
 }
 
 // ---- Snake
-const PAINTS = ['#17131f', '#ff5fa2', '#ffd23e', '#2f5fe0', '#1e9e4a', '#f07818', '#8a3fd0'], TURNS: Record<string, Turn> = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }
+/** What there is to eat, by the scheme's picture. */
+const EATS: Partial<Record<Sprite, string>> = { heart: 'heart', star: 'star', bow: 'bow', bat: 'bat', skull: 'skull', rose: 'rose', bolt: 'bolt', crown: 'crown', leaf: 'leaf', daisy: 'daisy', tulip: 'tulip', shroom: 'mushroom', snail: 'snail', cherry: 'cherry', mohawk: 'punk', moon: 'moon', sparkle: 'sparkle', fly: 'butterfly', bubble: 'bubble', fish: 'fish', snow: 'snowflake', disc: 'record', anchor: 'anchor', shell: 'shell', shoe: 'shoe', horse: 'horseshoe', book: 'book', cup: 'cup', quill: 'quill', slipper: 'slipper', lips: 'kiss', gem: 'gem', smile: 'smile', ball: 'mirror ball', candle: 'candle', plaid: 'patch', gear: 'gear', tape: 'tape', camera: 'camera', sun: 'sun', cloud: 'cloud', peak: 'mountain', tv: 'TV' }
+const CLASSIC = ['#17131f', '#ff5fa2', '#ffd23e', '#2f5fe0', '#1e9e4a', '#f07818', '#8a3fd0'], TURNS: Record<string, Turn> = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }
 export function snake() {
   mini('snake', () => {
     const [W, H, C] = [20, 16, 12], cell = room() === 'slim' ? Math.max(11, Math.min(20, Math.floor(across() / W))) : C, c = h('canvas', { width: W * C, height: H * C, style: `width:${px(W * cell)};height:${px(H * cell)}` }), x = c.getContext('2d')!, score = h('output', { class: 'led', 'aria-label': 'Score' }), top = h('output', { class: 'led', 'aria-label': 'Best' })
@@ -137,15 +142,18 @@ export function snake() {
     let g = new Snake(W, H), wait = 0, paused = false
     const speed = () => Math.max(70, 150 - g.score * 2.5)
     function paint() {
-      x.fillStyle = '#fffdf6'; x.fillRect(0, 0, c.width, c.height)
-      x.fillStyle = '#efeadb'; for (let j = 0; j < H; j++) for (let i = j % 2; i < W; i += 2) x.fillRect(i * C, j * C, C, C)
+      const own = !plain(), { ink, paper, dark } = hues(), PAINTS = own ? ['#000', ink[0], ink[1], ink[2], ink[0], ink[2], ink[1]] : CLASSIC
+      x.fillStyle = own ? paper : '#fffdf6'; x.fillRect(0, 0, c.width, c.height)
+      x.fillStyle = own ? ink[0] : '#efeadb'; x.globalAlpha = own ? 0.1 : 1; for (let j = 0; j < H; j++) for (let i = j % 2; i < W; i += 2) x.fillRect(i * C, j * C, C, C)
+      x.globalAlpha = 1
       const [bx, by, bc] = g.blob
-      if (g.state !== 'won') { x.fillStyle = '#000'; x.fillRect(bx * C + 3, by * C + 1, 6, 10); x.fillRect(bx * C + 1, by * C + 3, 10, 6); x.fillStyle = PAINTS[bc]; x.fillRect(bx * C + 3, by * C + 2, 6, 8); x.fillRect(bx * C + 2, by * C + 3, 8, 6); x.fillStyle = '#fff'; x.fillRect(bx * C + 3, by * C + 3, 2, 2) }
+      if (g.state !== 'won' && own) stampOn(x, scheme().art, ink, bx * C + 1, by * C + 1, 1, dark ? '#fff' : '#000')
+      else if (g.state !== 'won') { x.fillStyle = '#000'; x.fillRect(bx * C + 3, by * C + 1, 6, 10); x.fillRect(bx * C + 1, by * C + 3, 10, 6); x.fillStyle = PAINTS[bc]; x.fillRect(bx * C + 3, by * C + 2, 6, 8); x.fillRect(bx * C + 2, by * C + 3, 8, 6); x.fillStyle = '#fff'; x.fillRect(bx * C + 3, by * C + 3, 2, 2) }
       for (let i = g.body.length - 1; i >= 0; i--) { const [a, b] = g.body[i]; x.fillStyle = '#000'; x.fillRect(a * C, b * C, C, C); x.fillStyle = PAINTS[i ? g.paint[i - 1] || 1 : 1]; x.fillRect(a * C + 1, b * C + 1, C - 2, C - 2); if (!i) { x.fillStyle = '#fff'; x.fillRect(a * C + 2, b * C + 3, 3, 4); x.fillRect(a * C + 7, b * C + 3, 3, 4); x.fillStyle = '#000'; x.fillRect(a * C + 3, b * C + 4, 1, 2); x.fillRect(a * C + 8, b * C + 4, 1, 2) } }
       score.textContent = led(g.score); top.textContent = led(best('snake'))
       const over = g.state === 'lost' || g.state === 'won'
       note.hidden = g.state === 'play' && !paused
-      note.textContent = over ? `${g.state === 'won' ? 'You filled the page!' : 'Splat.'} Press Enter or tap to go again.` : paused ? 'Paused. Steer to go on.' : 'Eat paint. Arrow keys, or swipe.'
+      note.textContent = over ? `${g.state === 'won' ? 'You filled the page!' : quip('splat')} Press Enter or tap to go again.` : paused ? `${quip('pause')} Steer to go on.` : `${plain() ? 'Eat paint.' : `Eat every ${EATS[scheme().art] ?? 'one'} you see.`} Arrow keys, or swipe.`
     }
     function loop() {
       clearTimeout(wait)
@@ -153,7 +161,7 @@ export function snake() {
       wait = window.setTimeout(() => {
         if (!w.isConnected || w.classList.contains('min') || document.hidden) { paused = true; return paint() }
         if (g.step()) cue('place')
-        if (g.state !== 'play') { const n = g.score, record = n > best('snake'); if (record) store.set('best-snake', String(n)); cue(g.state === 'won' || record ? 'win' : 'no'); if (record) toast(`${n} blobs, your best yet.`) }
+        if (g.state !== 'play') { const n = g.score, record = n > best('snake'); if (record) store.set('best-snake', String(n)); cue(g.state === 'won' || record ? 'win' : 'no'); if (record) toast(`${count(n, 'point')}. ${quip('best')}`) }
         paint(); loop()
       }, speed())
     }
@@ -166,7 +174,7 @@ export function snake() {
     pit.addEventListener('pointerdown', e => { if (over()) { again(); return } from = { x: e.clientX, y: e.clientY }; pit.setPointerCapture(e.pointerId) })
     pit.addEventListener('pointermove', e => { if (!from) return; const dx = e.clientX - from.x, dy = e.clientY - from.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 14 * u) return; steer(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'right' : 'left' : dy > 0 ? 'down' : 'up'); from = { x: e.clientX, y: e.clientY } })
     for (const t of ['pointerup', 'pointercancel'] as const) pit.addEventListener(t, () => { from = null })
-    const w: HTMLElement = win({ title: 'Snake', cls: 'snake', pic: 'snake', close: () => { clearTimeout(wait); closeMini('snake') } }, h('div', { class: 'scores' }, h('label', null, 'Score', score), h('button', { type: 'button', class: 'btn', onclick: again }, 'New'), h('label', null, 'Best', top)), pit)
+    const w: HTMLElement = win({ title: 'Snake', cls: 'snake', pic: 'snake', close: () => { off(); clearTimeout(wait); closeMini('snake') } }, h('div', { class: 'scores' }, h('label', null, 'Score', score), h('button', { type: 'button', class: 'btn', onclick: again }, 'New'), h('label', null, 'Best', top)), pit), off = onTheme(paint)
     paint()
     setTimeout(() => pit.focus(), 0)
     return w
@@ -182,6 +190,7 @@ export function puzzle() {
     function piece(v: number) {
       const s = SIDE / n, c = h('canvas', { width: s * 2, height: s * 2, 'aria-hidden': 'true' }), x = c.getContext('2d')!
       x.fillStyle = '#fff'; x.fillRect(0, 0, s * 2, s * 2)
+      if (!source && !plain()) { const { ink } = hues(), k = SIDE * 2 / 11; x.fillStyle = `color-mix(in srgb, ${ink[0]} 30%, #fff)`; x.fillRect(0, 0, s * 2, s * 2); stampOn(x, scheme().art, ink, k - v % n * s * 2, k - Math.floor(v / n) * s * 2, k, '#000') }
       if (source) { const m = source.image, q = Math.min(m.width, m.height); x.imageSmoothingQuality = 'high'; x.drawImage(m, (m.width - q) / 2 + v % n * q / n, (m.height - q) / 2 + Math.floor(v / n) * q / n, q / n, q / n, 0, 0, s * 2, s * 2) }
       return c
     }
@@ -199,7 +208,7 @@ export function puzzle() {
       if (peek || g.done) return
       if (!g.push(i)) return cue('no')
       cue('tap'); paint()
-      if (g.done) { const b = best(`puzzle${n}`), top = !b || g.moves < b; if (top) store.set(`best-puzzle${n}`, String(g.moves)); cue('win'); toast(`${source ? `${source.name}, back together` : 'Back in order'} in ${g.moves} moves.${top ? ' Your best yet.' : ''}`); paint() }
+      if (g.done) { const b = best(`puzzle${n}`), top = !b || g.moves < b; if (top) store.set(`best-puzzle${n}`, String(g.moves)); cue('win'); toast(`${quip('puzzle')} ${source ? `${source.name}, ${count(g.moves, 'move')}` : count(g.moves, 'move')}.${top ? ` ${quip('best')}` : ''}`); paint() }
     }
     const deal = () => { g = new Slide(n); peek = false; recut() }
     async function use(name: string, b: Blob) { try { const image = await createImageBitmap(b); source?.image.close(); source = { name, image }; if (g.moves && !g.done) recut(); else deal() } catch { toast(trouble('badpic')) } }
@@ -207,9 +216,9 @@ export function puzzle() {
     const load = async () => { arts = (await shelf.all().catch(() => [])).flatMap(a => a.thumb ? [{ name: a.name, thumb: a.thumb }] : []) }
     board.addEventListener('keydown', e => { const o = g.gap, t = { ArrowLeft: o % n < n - 1 && o + 1, ArrowRight: o % n > 0 && o - 1, ArrowUp: o + n < n * n && o + n, ArrowDown: o >= n && o - n }[e.key]; if (t === undefined) return; e.preventDefault(); if (t !== false) push(t) })
     const look: HTMLButtonElement = h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', onclick: () => { peek = !peek; look.setAttribute('aria-pressed', String(peek)); paint() } }, 'Peek')
-    const w: HTMLElement = win({ title: 'Picture Puzzle', cls: 'puzzle', pic: 'puzzle', close: () => { source?.image.close(); closeMini('puzzle') },
+    const w: HTMLElement = win({ title: 'Picture Puzzle', cls: 'puzzle', pic: 'puzzle', close: () => { off(); source?.image.close(); closeMini('puzzle') },
       menu: menuButton('Game', () => { void load(); return [{ name: 'Mix It Up', run: () => { deal(); look.setAttribute('aria-pressed', 'false') } }, null, ...sizes.map(([v, t]) => ({ name: t, on: v === n, run: () => { n = v; store.set('puzzle', String(v)); deal(); refit(w) } })), null, { name: 'Numbers', on: numbers, run: () => { numbers = !numbers; store.set('puzzle-numbers', numbers ? 'on' : 'off'); paint() } }, { name: 'Picture', sub: [...arts.slice(0, 10).map(a => ({ name: a.name, on: a.name === source?.name, run: () => void use(a.name, a.thumb) })), ...(arts.length ? [null] : []), { name: 'Open a Photo...', run: browse }] }] }) },
-      board, h('div', { class: 'row' }, h('span', { class: 'grow' }, said), look, h('button', { type: 'button', class: 'btn', onclick: () => { deal(); look.setAttribute('aria-pressed', 'false') } }, 'Mix')))
+      board, h('div', { class: 'row' }, h('span', { class: 'grow' }, said), look, h('button', { type: 'button', class: 'btn', onclick: () => { deal(); look.setAttribute('aria-pressed', 'false') } }, 'Mix'))), off = onTheme(() => { if (!source) recut() })
     recut()
     // Your latest picture, once it's been found.
     void load().then(() => { if (arts[0] && w.isConnected) void use(arts[0].name, arts[0].thumb) })
@@ -218,6 +227,8 @@ export function puzzle() {
 }
 
 // ---- Color Match
+/** A color a little way from this one, so the answer isn't the same every time. */
+const near = (hex: string) => [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * (0.85 + Math.random() * 0.3))))) as RGB
 export function match() {
   mini('match', () => {
     const ROUNDS = 5
@@ -230,16 +241,18 @@ export function match() {
     function next() {
       if (round >= ROUNDS) { round = 0; total = 0 }
       round++; shown = false
-      goal = fromHsv(Math.random() * 360, 0.12 + Math.random() * 0.8, 0.28 + Math.random() * 0.68)
+      // Every other one is a shade of the color scheme being worn.
+      const own = !plain() && round % 2 === 1
+      goal = own ? near(hues().ink[(round - 1) / 2]) : fromHsv(Math.random() * 360, 0.12 + Math.random() * 0.8, 0.28 + Math.random() * 0.68)
       at = [Math.floor(Math.random() * 360), 50, 60]
-      line.textContent = 'Mix the right side until it matches the left.'
+      line.textContent = `Mix the right side until it matches the left.${own ? ` This one is a shade from ${currentTheme()}.` : ''}`
       paint()
     }
     function check() {
       const s = closeness(goal, mine()), off = critique(goal, mine())
       shown = true; total += s; cue(s >= 85 ? 'correct' : 'tap')
-      line.textContent = `${s} out of 100. ${off.length ? `A bit ${off.join(' and ')}.`.replace(/ too /g, ' too ') : 'You can’t get closer than that.'}`
-      if (round === ROUNDS) { const avg = Math.round(total / ROUNDS), top = avg > best('match'); if (top) store.set('best-match', String(avg)); line.textContent += ` Average ${avg}${top ? ', your best yet.' : `, best ${best('match')}.`}`; if (top) cue('win') }
+      line.textContent = `${s} out of 100. ${off.length ? `A bit ${off.join(' and ')}.`.replace(/ too /g, ' too ') : quip('exact')}`
+      if (round === ROUNDS) { const avg = Math.round(total / ROUNDS), top = avg > best('match'); if (top) store.set('best-match', String(avg)); line.textContent += ` Average ${avg}${top ? `. ${quip('best')}` : `, best ${best('match')}.`}`; if (top) cue('win') }
       paint()
     }
     const w = win({ title: 'Color Match', cls: 'match', pic: 'match', close: () => closeMini('match') }, pair, h('div', { class: 'huebars' }, dials.map((d, i) => h('label', null, h('span', null, ['Hue', 'Strength', 'Light'][i]), d))), line, h('div', { class: 'row' }, h('span', { class: 'grow' }, place), go))
@@ -252,7 +265,7 @@ export function match() {
 const GAMES: [Parameters<typeof picture>[0], string, () => void][] = [['cards', 'Solitaire', solitaire], ['mines', 'Minesweeper', minesweeper], ['snake', 'Snake', snake], ['puzzle', 'Picture Puzzle', puzzle], ['match', 'Color Match', match]]
 export function games() {
   mini('games', () => {
-    const w: HTMLElement = win({ title: 'Games', cls: 'games', pic: 'games', close: () => closeMini('games') }, h('div', { class: 'toybox' }, GAMES.map(([p, n, run]) => h('button', { type: 'button', onclick: () => { if (room() === 'slim') away(w, 'min'); run() } }, picture(p), h('span', null, n)))))
+    const w: HTMLElement = win({ title: 'Games', cls: 'games', pic: 'games', close: () => closeMini('games') }, h('div', { class: 'toybox' }, GAMES.map(([p, n, run]) => h('button', { type: 'button', onclick: () => { if (room() === 'slim') away(w, 'min'); run() } }, picture(p), h('span', null, n)))), h('div', { class: 'statusbar' }, spoken('span', () => quip('shelf'))))
     return w
   })
 }

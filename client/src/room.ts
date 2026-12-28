@@ -9,7 +9,10 @@ import { Crowd, colorOf, together } from './crowd.ts'
 import { Board, picture } from './board.ts'
 import { copy, count, download, fill, h, icon, iconButton, inflate, modal, store, toast } from './dom.ts'
 import { chatlog } from './chatlog.ts'
-import { bar, desktop, win } from './desk.ts'
+import { bar, desktop, retitle, win } from './desk.ts'
+import { quip } from './manner.ts'
+import { onTheme } from './theme.ts'
+import { said as spoken } from './said.ts'
 import { drip } from './drip.ts'
 import { chime, cue, keepAwake } from './feel.ts'
 import { coach, learn } from './hints.ts'
@@ -237,8 +240,8 @@ export function room(code: string, solo = false): View {
     const shut = h('span', { class: 'icon', role: 'img', 'aria-label': 'This room is locked', title: 'This room is locked' }, icon('lock'))
     const play = h('button', { type: 'button', class: 'btn main play', 'aria-label': 'Play a game', onclick: setup }, h('span', null, 'Play', h('span', { class: 'long' }, ' a Game')))
     const easel = win({ title: `${roomName(code, solo)} - Paint`, cls: 'easel', pic: 'paint', app: `/${solo ? 'd' : 'r'}/${code}`, menu: menubar('File', 'Edit', 'View', 'Image', 'Colors', 'Help'), status: pen.status, close: () => go('/') }, wordbar, pen.kit, tray(board, cover), pen.panel, pen.colors)
-    const folk = win({ title: 'People', cls: 'folk', pic: 'people' }, h('div', { class: 'invite' }, share, lock, shut), people, play)
-    const gab = win({ title: 'Chat', cls: 'gab', pic: 'chat' }, lines, talk)
+    const folk = win({ title: quip('folk'), cls: 'folk', pic: 'people' }, h('div', { class: 'invite' }, share, lock, shut), people, play)
+    const gab = win({ title: quip('chat'), cls: 'gab', pic: 'chat' }, lines, talk)
     if (solo) desk.show(easel)
     else desk.show(easel, folk, gab)
 
@@ -246,6 +249,7 @@ export function room(code: string, solo = false): View {
     /** `waiting` is a line of ours the server hasn't sent back yet. */
     function log(c: ChatInfo, waiting = false) {
       if (!solo && !waiting) chatlog.add(c.name, c.text)
+      if (c.kind === 'correct') { const who = /^(.+) got it!$/.exec(c.text)?.[1]; if (who) c = { ...c, text: quip('got', who) } }
       const stick = lines.scrollHeight - lines.scrollTop - lines.clientHeight < 60
       const li = h('li', { class: `m-${c.kind}` }, c.name && h('b', { style: `--who:${colorOf(c.from)}` }, c.name), ' ', c.text)
       lines.append(li)
@@ -279,7 +283,7 @@ export function room(code: string, solo = false): View {
     let setupBody: HTMLElement | null = null
     function setup() {
       setupBody = h('div', { class: 'stack' })
-      const d = modal('Play a Game', 'small', setupBody)
+      const d = modal('Play a Game', 'small', spoken('p', () => quip('start')), setupBody)
       d.addEventListener('close', () => { setupBody = null })
       paintSetup()
     }
@@ -343,7 +347,7 @@ export function room(code: string, solo = false): View {
         p.id === me && !playing ? iconButton('pencil', 'Change your name', rename, 'tiny') : playing && scored && h('span', { class: 'score mono' }, p.score),
         host && p.id !== me && p.id !== g.owner && iconButton('user-x', `Remove ${p.name}`, () => remove(p), 'tiny'))))
 
-      if (g.players.length === 1 && !playing) people.append(h('li', { class: 'alone' }, drip('waiting', 64), h('p', null, 'Nobody else is here yet. Click the room code to copy an invite link.')))
+      if (g.players.length === 1 && !playing) people.append(h('li', { class: 'alone' }, drip('waiting', 64), h('p', null, `${quip('alone')} Click the room code to copy an invite link.`)))
 
       const word = secret.word ?? g.mask
       const letters = (w: string) => h('div', { class: 'letters', role: 'img', 'aria-label': w.includes('_') ? `${[...w].filter(c => c !== ' ').length} letters` : w }, w.split(' ').map(x => h('span', null, [...x].map(c => h('i', { class: c === '_' ? 'blank' : '' }, c === '_' ? ' ' : c)))))
@@ -355,7 +359,7 @@ export function room(code: string, solo = false): View {
           h('button', { type: 'button', class: finished() ? 'btn' : 'btn main', onclick: () => { pen.finish(); studio.flush(); command({ do: 'done', on: !finished() }) } }, finished() ? 'Keep drawing' : 'Done')] : h('span', null, 'Everyone is drawing')])
       paintClock()
 
-      say.placeholder = g.phase === 'drawing' && g.drawer !== me && !secret.word ? 'Type your guess' : 'Say something'
+      say.placeholder = g.phase === 'drawing' && g.drawer !== me && !secret.word ? 'Type your guess' : quip('speak')
       paintSetup()
       paintCover(g)
       board.draw()
@@ -373,22 +377,22 @@ export function room(code: string, solo = false): View {
       if (key === stage) return
       stage = key
       const name = MODES[g.settings.mode ?? 'guess'].name, note = (head: string, text: string) => fill(cover, h('div', { class: 'card pop' }, bar(name), h('h2', null, head), h('p', null, text)))
-      if (g.phase === 'sketch') note('Everyone is drawing', 'You’ll be in the next game.')
-      else if (g.phase === 'pass') note('Pass it on', 'Your next page is on its way.')
+      if (g.phase === 'sketch') note(quip('drawing'), 'You’ll be in the next game.')
+      else if (g.phase === 'pass') note('Pass it on', quip('pass'))
       else if (g.phase === 'writing') {
         const left = g.players.filter(p => p.online && !p.guessed).length
         if (secret.task?.kind === 'write' && !finished()) fill(cover, writing(secret.task, text => command({ do: 'done', on: true, text })))
-        else note(`Waiting for ${count(left, 'person', 'people')}`, 'They’re still writing.')
+        else note(`Waiting for ${count(left, 'person', 'people')}`, quip('writing'))
       } else if (g.phase === 'vote') fill(cover, ballot(g.entries, secret.task?.kind === 'vote' ? secret.task.mine : '', g.mask, id => command({ do: 'vote', id })))
       else if (g.phase === 'scoring' && g.settings.mode === 'battle') fill(cover, results(g))
       else if (g.phase === 'choosing') {
         fill(cover, secret.choices
-          ? h('div', { class: 'card pop' }, bar('Draw & Guess'), h('h2', null, 'Pick a word to draw'), h('div', { class: 'words' }, secret.choices.map((w, i) => h('button', { type: 'button', class: 'btn main', onclick: () => command({ do: 'choose', index: i }) }, w))))
-          : h('div', { class: 'card pop' }, bar('Draw & Guess'), h('h2', null, `${nameOf(g.drawer)} is picking a word`), h('p', null, 'Get ready to guess.')))
+          ? h('div', { class: 'card pop' }, bar('Draw & Guess'), h('h2', null, quip('pick')), h('div', { class: 'words' }, secret.choices.map((w, i) => h('button', { type: 'button', class: 'btn main', onclick: () => command({ do: 'choose', index: i }) }, w))))
+          : h('div', { class: 'card pop' }, bar('Draw & Guess'), h('h2', null, `${nameOf(g.drawer)} is picking a word`), h('p', null, quip('ready'))))
       } else if (g.phase === 'scoring') {
         const gains = g.players.filter(p => p.gain).sort((a, b) => b.gain - a.gain)
         fill(cover, h('div', { class: 'card pop' }, bar('Round over'), h('p', { class: 'muted' }, 'The word was'), h('h2', { class: 'big' }, g.mask),
-          gains.length ? h('ul', { class: 'gains' }, gains.map(p => h('li', null, p.name, h('b', { class: 'mono' }, `+${p.gain}`)))) : h('p', null, 'Nobody got it this time.')))
+          gains.length ? h('ul', { class: 'gains' }, gains.map(p => h('li', null, p.name, h('b', { class: 'mono' }, `+${p.gain}`)))) : h('p', null, quip('missed'))))
       } else if (g.phase === 'final') podium(g)
       else cover.replaceChildren()
     }
@@ -405,7 +409,7 @@ export function room(code: string, solo = false): View {
         shelf.append(h('button', { type: 'button', class: 'print', title: `Watch ${quote(d.word)} being drawn`, onclick: () => watch(d) }, thumb(d.id), h('span', null, h('b', null, d.word), ` by ${d.artist}`)))
       }
       fill(cover, h('div', { class: 'card pop final' }, bar('Final scores'),
-        h('h2', { class: 'big' }, !rank[0].score ? 'No points this time' : top.length > 1 ? 'A tie at the top' : `${rank[0].name} wins`),
+        h('h2', { class: 'big' }, !rank[0].score ? quip('zero') : top.length > 1 ? quip('tie') : quip('wins', rank[0].name)),
         h('ol', { class: 'gains' }, rank.map(p => h('li', null, p.name, h('b', { class: 'mono' }, p.score)))),
         g.gallery.length > 0 && [h('p', { class: 'muted' }, 'Tap a drawing to watch it again.'), shelf],
         next))
@@ -453,9 +457,10 @@ export function room(code: string, solo = false): View {
       { skill: 'tool', text: 'Click Brushes for pencils, oils, watercolor and every other brush in the studio.', at: () => pen.kit, when: canDraw },
       { skill: 'play', text: 'With two or more people you can play drawing games.', at: () => play, when: () => free() && (info?.players.length ?? 0) > 1 },
     ])
-    log({ from: 0, name: '', kind: 'system', text: waiting.length ? `Welcome back. ${count(waiting.length, 'thing')} you did offline will be sent as soon as you’re connected.` : 'You’re in. Share the code at the top to bring people here.' })
+    log({ from: 0, name: '', kind: 'system', text: waiting.length ? `${quip('back')} ${count(waiting.length, 'thing')} you did offline will be sent as soon as you’re connected.` : solo ? quip('enter') : `${quip('enter')} Share the code at the top to bring people here.` })
     paint()
-    return () => { crowd.stop(); clearInterval(clock); if (!solo) chatlog.close(); hush(); keepAwake(false); pen.finish(); pen.close(); studio.close(); removeEventListener('keydown', keys); conn.close(); board.destroy() }
+    const restyle = onTheme(() => { retitle(folk, quip('folk')); retitle(gab, quip('chat')); paint() })
+    return () => { restyle(); crowd.stop(); clearInterval(clock); if (!solo) chatlog.close(); hush(); keepAwake(false); pen.finish(); pen.close(); studio.close(); removeEventListener('keydown', keys); conn.close(); board.destroy() }
   }
 
   return { el, title: `${ROOM} ${prettyCode(code)} · Acari Paint`, commands: () => commands(), picture: () => shot(), destroy: () => { gone = true; stop() } }

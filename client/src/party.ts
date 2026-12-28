@@ -1,4 +1,4 @@
-import { oops } from './manner.ts'
+import { oops, quip } from './manner.ts'
 import { ROOM_H, ROOM_W } from '../../shared/constants.ts'
 import type { Book, Entry, Page, RoomInfo, Task } from '../../shared/protocol.ts'
 import { bar } from './desk.ts'
@@ -81,10 +81,10 @@ export function writing(task: Extract<Task, { kind: 'write' }>, done: (text: str
 }
 export function ballot(entries: Entry[], mine: string, word: string, vote: (id: string) => void) {
   const list = h('div', { class: 'gallery' }, entries.map(e => h('button', { type: 'button', class: 'print', disabled: e.id === mine, 'aria-pressed': 'false', onclick: (ev: Event) => { vote(e.id); list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === ev.currentTarget))) } }, thumb(e.id), h('span', null, e.id === mine ? 'Yours' : 'Vote'))))
-  return h('div', { class: 'card pop final' }, bar('Doodle Battle'), h('h2', null, `Which is the best “${word}”?`), list)
+  return h('div', { class: 'card pop final' }, bar('Doodle Battle'), h('h2', null, quip('vote', word)), list)
 }
 export function results(g: RoomInfo) {
   const best = g.entries[0]?.votes ?? 0, won = g.entries.filter(e => e.votes === best), voted = best > 0
-  return h('div', { class: 'card pop final' }, bar('Doodle Battle'), h('h2', { class: 'big' }, !g.entries.length ? 'Nobody drew anything' : !voted ? 'Time’s up' : won.length > 1 ? 'A tie' : `${won[0].artist} wins`),
+  return h('div', { class: 'card pop final' }, bar('Doodle Battle'), h('h2', { class: 'big' }, !g.entries.length ? 'Nobody drew anything' : !voted ? 'Time’s up' : won.length > 1 ? quip('tie') : quip('wins', won[0].artist)),
     h('div', { class: 'gallery' }, g.entries.map(e => h('div', { class: `print ${voted && e.votes === best ? 'won' : ''}` }, thumb(e.id), h('span', null, h('b', null, e.artist), voted && ` ${e.votes} ${e.votes === 1 ? 'vote' : 'votes'}`)))))
 }

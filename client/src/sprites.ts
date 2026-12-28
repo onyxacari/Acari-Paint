@@ -54,7 +54,22 @@ export const SPRITES = {
 } as const
 export type Sprite = keyof typeof SPRITES
 
-const FILL: Record<string, string> = { a: 'var(--accent)', b: 'var(--a2)', c: 'var(--a3)', k: '#000', w: '#fff' }
+/** One as a picture for style sheets, in the colors given. `edge` leaves room around it, for tiling. */
+export function spriteUrl(name: Sprite, [a, b, c]: string[], edge = 0, k = '#000') {
+  const ink: Record<string, string> = { a, b, c, k, w: '#fff' }, n = 9 + edge * 2
+  let out = ''
+  SPRITES[name].split('/').forEach((row, y) => { for (const m of row.matchAll(/([a-z])\1*/g)) out += `<path fill="${ink[m[1]]}" d="M${m.index + edge} ${y + edge}h${m[0].length}v1h-${m[0].length}z"/>` })
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges">${out}</svg>`)}")`
+}
+/** One drawn on a canvas, `s` pixels to a square, with an outline so it shows on any color. */
+export function stampOn(x: CanvasRenderingContext2D, name: Sprite, [a, b, c]: string[], X: number, Y: number, s = 1, edge = '') {
+  const ink: Record<string, string> = { a, b, c, k: '#000', w: '#fff' }, rows = SPRITES[name].split('/')
+  const dots = (dx: number, dy: number, one = '') => rows.forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] !== '.') { x.fillStyle = one || ink[r[i]]; x.fillRect(X + (i + dx) * s, Y + (j + dy) * s, s, s) } })
+  if (edge) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dots(dx, dy, edge)
+  dots(0, 0)
+}
+
+const FILL: Record<string, string> = { a: 'var(--accent)', b: 'var(--a2)', c: 'var(--a3)', k: 'var(--k, #000)', w: '#fff' }
 /** One of them as sharp vector squares, in the colors of whatever it's put on. */
 export function sprite(name: Sprite) {
   let out = ''

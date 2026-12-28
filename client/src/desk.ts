@@ -178,6 +178,8 @@ export function win({ title, cls, pic, menu, status, big, fixed, close, app }: W
   b.addEventListener('contextmenu', e => { e.preventDefault(); if (!(e.target as Element).closest('button')) dropMenu({ x: e.clientX, y: e.clientY }, sysMenu(el)) })
   return el
 }
+/** A new name for a window that's already open, on its title bar and on the taskbar. */
+export function retitle(w: HTMLElement, name: string) { w.querySelector('.bar .name')!.textContent = name; w.setAttribute('aria-label', name); changed(w) }
 const changed = (el: Element) => el.dispatchEvent(new Event('window'))
 /** Opens a window if it was put away, and brings it to the front. */
 export function front(el: HTMLElement) {

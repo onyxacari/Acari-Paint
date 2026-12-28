@@ -1,6 +1,8 @@
+import { said } from './said.ts'
+import type { Part } from './patter.ts'
 import { booting } from './boot.ts'
 import { trail } from './layer.ts'
-import { oops, say, trouble } from './manner.ts'
+import { oops, say, trouble, quip } from './manner.ts'
 import { CODE_ALPHABET, normaliseCode, prettyCode } from '../../shared/constants.ts'
 import { download, fill, h, modal, store, toast, working } from './dom.ts'
 import { desktop, win } from './desk.ts'
@@ -197,8 +199,8 @@ function shaken(e: DeviceMotionEvent) {
 
 // ---- About
 const MAKER = (import.meta.env.VITE_MAKER_EMAIL as string | undefined)?.trim()
-const JOKES = ['Hey!', 'That tickles.', 'I’m still wet, you know.', 'You’ve got a bit on your finger.', 'Okay, now it’s everywhere.', 'My mother was a primer.', 'You found me. That’s all there is. Go and draw something.']
 const NEWS: [string, string[]][] = [
+  ['Games, rooms and Help dress up too', ['Solitaire, Snake, Minesweeper and Picture Puzzle use your color scheme’s own colors and picture. Color Match mixes in a few of its shades.', 'Rooms, party games and Help talk the way your color scheme does.', 'Fixed oversized buttons in Notepad’s chat and the wrong background on game cards in rooms.']],
   ['Color schemes with a life of their own', ['Every scheme starts up and says hello in its own way. Most have new wallpaper and a mouse trail, and messages and sounds change to match.', 'Each one also brings a small program you won’t find in the others, like a candle, a drum machine, an aquarium or a sticker sheet. Its icon is on the desktop.', 'The computer starts up first, and the desktop opens with no windows in the way. Settings can turn off the boot screen and the mouse trail.']],
   ['Better on phones', ['Paint that mixes, like oil and gouache, keeps up with your hand better on slow phones.', 'Hold a finger on an icon, a title bar or a layer for its menu. iPhones and iPads too.', 'Minesweeper has bigger squares under a finger, and a Tap to Flag button.']],
   ['Pens, sounds and saving', ['Rest your hand on the screen. Once you’ve used a pen, fingers only move the page.', 'Windows open, close and complain out loud. Settings has a switch.', 'Save a picture without its paper, or every layer as its own PNG.']],
@@ -220,20 +222,22 @@ export function about(): HTMLElement {
   let taps = 0
   const face = h('button', { type: 'button', class: 'face', 'aria-label': 'Drip, a drop of paint' }, drip('happy', 150)), line = h('p', { class: 'joke', 'aria-live': 'polite' })
   face.addEventListener('click', () => {
-    line.textContent = JOKES[Math.min(taps, JOKES.length - 1)]
+    const JOKES = [...quip('jokes').split('|'), 'You found me. That’s all there is. Go and draw something.']
+    if (taps >= JOKES.length) taps = 0
+    line.textContent = JOKES[taps]
     taps++
     face.style.setProperty('--drip', `oklch(.68 .17 ${(taps * 67) % 360})`)
     cue(taps === JOKES.length ? 'win' : 'place')
-    if (taps >= JOKES.length) face.replaceChildren(drip('wow', 150))
+    face.replaceChildren(drip(taps === JOKES.length ? 'wow' : 'happy', 150))
   })
   const keys = [['Ctrl+K', 'Search everything'], ['Enter', 'Desktop: open the selected icons'], ['F2', 'Desktop: rename'], ['Del', 'Desktop: move to the Recycle Bin'], ['Ctrl+A', 'Desktop: select every icon'], ['Alt', 'Hold while dragging a window to move it freely'], ['P', 'Paint: stamps'], ['K', 'Rooms: stamps'], [', .', 'Animation: frame before, frame after'], ['F', 'Minesweeper: flag'], ['Space', 'Hold and drag to move the picture'], ['Shift', 'With the wheel, slides sideways'], ['Ctrl+Z', 'Undo'], ['Ctrl+Shift+Z', 'Redo'], ['Alt+F', 'Open the File menu, and so on'], ['B S E G', 'Paint: brush, smudge, eraser, fill'], ['V L M W', 'Paint: move, freehand, box and wand'], ['A', 'Paint: edit lines'], ['4 5 6', 'Paint: turn the canvas'], ['Tab', 'Paint: hide the panels'], ['P B E F', 'Rooms: pencil, brush, eraser, fill'], ['N', 'Rooms: the studio’s brushes'], ['X', 'Swap the two colors'], ['[ ]', 'Smaller or bigger brush'], ['Shift', 'Straight lines, squares and circles'], ['Del', 'Clear the selection'], ['Space', 'Hold and drag to move around'], ['Ctrl+Enter', 'Start the game, or send a report'], ['Esc', 'Close whatever is open']] as const
   const hands = matchMedia('(pointer: coarse)').matches
-  const topic = (name: string, ...kids: (Node | false | undefined)[]) => h('section', null, h('h2', null, name), ...kids)
+  const topic = (name: string, lead: Part | '', ...kids: (Node | false | undefined)[]) => h('section', null, h('h2', null, name), lead && said('p', () => quip(lead)), ...kids)
   const desk = desktop('help')
   desk.show(win({ title: 'Acari Paint Help', cls: 'book', pic: 'book', menu: menubar('File', 'Colors', 'Help'), close: () => go('/') }, h('div', { class: 'essay' },
-    h('section', { class: 'hello' }, h('div', { class: 'row' }, face, h('div', null, h('h1', null, 'Acari Paint'), h('p', null, FILE ? 'Your own pictures work without the internet. Rooms, chat, games and the Plaza connect to a server, which you can choose under File, Server.' : 'A paint studio, and a place to draw with other people. Use a private room, play a game, or add pixels to the Plaza.'), line))),
-    hands && topic('With your fingers', h('ul', { class: 'plain' }, ['Hold a finger on an icon, a window’s title or a layer for its menu.', 'Two fingers move, zoom and turn the canvas.', 'In Minesweeper, hold a square to flag it, or turn on Tap to Flag.'].map(t => h('li', null, t)))),
-    topic('Privacy', h('ul', { class: 'plain' }, [
+    h('section', { class: 'hello' }, h('div', { class: 'row' }, face, h('div', null, h('h1', null, 'Acari Paint'), said('p', () => quip('help')), h('p', null, FILE ? 'Your own pictures work without the internet. Rooms, chat, games and the Plaza connect to a server, which you can choose under File, Server.' : 'Draw on your own, use a private room, play a game, or add pixels to the Plaza.'), line))),
+    hands && topic('With your fingers', '', h('ul', { class: 'plain' }, ['Hold a finger on an icon, a window’s title or a layer for its menu.', 'Two fingers move, zoom and turn the canvas.', 'In Minesweeper, hold a square to flag it, or turn on Tap to Flag.'].map(t => h('li', null, t)))),
+    topic('Privacy', 'privacy', h('ul', { class: 'plain' }, [
         'Pictures in your gallery never leave this device. This browser keeps them, so clearing its site data deletes them. To keep one for good, use File, Save As.',
         ...(FILE ? [
         'Everything below is about rooms and the shared Plaza, which run on the server you choose.',
@@ -251,8 +255,8 @@ export function about(): HTMLElement {
         'If you report a problem, that report is saved. The picture goes along only if you tick the box.',
         'Anyone with a room’s link can come in until the host locks it. The Plaza is public.',
     ].map(t => h('li', null, t))), h('button', { type: 'button', class: 'btn', onclick: exportData }, 'Download my data')),
-    topic('Keys', h('dl', { class: 'keys' }, keys.map(([k, t]) => [h('dt', null, h('kbd', null, keyName(k))), h('dd', null, t)]))),
-    topic('What’s new', ...NEWS.map(([t, l]) => h('div', { class: 'news' }, h('h3', null, t), h('ul', { class: 'plain' }, l.map(x => h('li', null, x)))))),
+    topic('Keys', 'keys', h('dl', { class: 'keys' }, keys.map(([k, t]) => [h('dt', null, h('kbd', null, keyName(k))), h('dd', null, t)]))),
+    topic('What’s new', 'news', ...NEWS.map(([t, l]) => h('div', { class: 'news' }, h('h3', null, t), h('ul', { class: 'plain' }, l.map(x => h('li', null, x)))))),
     h('div', { class: 'row wrap' }, MAKER && h('a', { class: 'btn', href: `mailto:${MAKER}?subject=Hello%20from%20Wet%20Paint` }, 'Say hi to the maker'), h('button', { type: 'button', class: 'btn', onclick: report }, 'Report a problem')))))
   return desk.el
 }
