@@ -194,6 +194,7 @@ function shaken(e: DeviceMotionEvent) {
 const MAKER = (import.meta.env.VITE_MAKER_EMAIL as string | undefined)?.trim()
 const JOKES = ['Hey!', 'That tickles.', 'I’m still wet, you know.', 'You’ve got a bit on your finger.', 'Okay, now it’s everywhere.', 'My mother was a primer.', 'You found me. That’s all there is. Go and draw something.']
 const NEWS: [string, string[]][] = [
+  ['Better on phones', ['Paint that mixes, like oil and gouache, keeps up with your hand better on slow phones.', 'Hold a finger on an icon, a title bar or a layer for its menu. iPhones and iPads too.', 'Minesweeper has bigger squares under a finger, and a Tap to Flag button.']],
   ['Pens, sounds and saving', ['Rest your hand on the screen. Once you’ve used a pen, fingers only move the page.', 'Windows open, close and complain out loud. Settings has a switch.', 'Save a picture without its paper, or every layer as its own PNG.']],
   ['Ideas and games', ['Idea Machine: spin up something odd to draw, find shapes in a blot, or get a set of colors. Hold the parts you like.', 'Sketch Timer: draw from your own photos, from 30 seconds to 10 minutes each.', 'Solitaire, Snake, a puzzle cut from your own pictures, and Color Match, which trains your eye.']],
   ['A busier desktop', ['Windows 98 has its own wet paint wallpaper. For the flat one, right-click the desktop, choose Properties, and pick None.', 'Games, Drip Amp, Notepad and Help have icons.']],
@@ -220,10 +221,12 @@ export function about(): HTMLElement {
     if (taps >= JOKES.length) face.replaceChildren(drip('wow', 150))
   })
   const keys = [['Ctrl+K', 'Search everything'], ['Enter', 'Desktop: open the selected icons'], ['F2', 'Desktop: rename'], ['Del', 'Desktop: move to the Recycle Bin'], ['Ctrl+A', 'Desktop: select every icon'], ['Alt', 'Hold while dragging a window to move it freely'], ['P', 'Paint: stamps'], ['K', 'Rooms: stamps'], [', .', 'Animation: frame before, frame after'], ['F', 'Minesweeper: flag'], ['Space', 'Hold and drag to move the picture'], ['Shift', 'With the wheel, slides sideways'], ['Ctrl+Z', 'Undo'], ['Ctrl+Shift+Z', 'Redo'], ['Alt+F', 'Open the File menu, and so on'], ['B S E G', 'Paint: brush, smudge, eraser, fill'], ['V L M W', 'Paint: move, freehand, box and wand'], ['A', 'Paint: edit lines'], ['4 5 6', 'Paint: turn the canvas'], ['Tab', 'Paint: hide the panels'], ['P B E F', 'Rooms: pencil, brush, eraser, fill'], ['N', 'Rooms: the studio’s brushes'], ['X', 'Swap the two colors'], ['[ ]', 'Smaller or bigger brush'], ['Shift', 'Straight lines, squares and circles'], ['Del', 'Clear the selection'], ['Space', 'Hold and drag to move around'], ['Ctrl+Enter', 'Start the game, or send a report'], ['Esc', 'Close whatever is open']] as const
+  const hands = matchMedia('(pointer: coarse)').matches
   const topic = (name: string, ...kids: (Node | false | undefined)[]) => h('section', null, h('h2', null, name), ...kids)
   const desk = desktop('help')
   desk.show(win({ title: 'Acari Paint Help', cls: 'book', pic: 'book', menu: menubar('File', 'Colors', 'Help'), close: () => go('/') }, h('div', { class: 'essay' },
     h('section', { class: 'hello' }, h('div', { class: 'row' }, face, h('div', null, h('h1', null, 'Acari Paint'), h('p', null, FILE ? 'Your own pictures work without the internet. Rooms, chat, games and the Plaza connect to a server, which you can choose under File, Server.' : 'A paint studio, and a place to draw with other people. Use a private room, play a game, or add pixels to the Plaza.'), line))),
+    hands && topic('With your fingers', h('ul', { class: 'plain' }, ['Hold a finger on an icon, a window’s title or a layer for its menu.', 'Two fingers move, zoom and turn the canvas.', 'In Minesweeper, hold a square to flag it, or turn on Tap to Flag.'].map(t => h('li', null, t)))),
     topic('Privacy', h('ul', { class: 'plain' }, [
         'Pictures in your gallery never leave this device. This browser keeps them, so clearing its site data deletes them. To keep one for good, use File, Save As.',
         ...(FILE ? [

@@ -646,7 +646,11 @@ dl.keys { display: grid; grid-template-columns: max-content 1fr; gap: 5px 12px; 
   .ctl:first-of-type::before { left: -9px }
   .ctl.close::before { right: -5px }
   .ctl.close:not(:first-of-type)::before { left: -2px }
-  .menubar button { height: 26px; padding: 0 7px }
+  .menubar button { height: 32px; padding: 0 7px }
+  .ib.tiny::after { inset: -8px }
+  .lamp { position: relative; width: 22px }
+  .lamp::after { content: ''; position: absolute; inset: -12px 0 }
+  .lamp svg { width: 16px; height: 16px; margin: auto }
   .task { min-width: 30px }
   input[type=text], input[type=password], textarea { font-size: max(12px, 16PX) }
   .tool { width: 27px; height: 27px }
@@ -670,14 +674,21 @@ dl.keys { display: grid; grid-template-columns: max-content 1fr; gap: 5px 12px; 
 .smiley[data-mood=lost]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h5v1h2v1h1v1h1v1h1v2h1v5h-1v2h-1v1h-1v1h-1v1h-2v1H6v-1H4v-1H3v-1H2v-1H1v-2H0V6h1V4h1V3h1V2h1V1h2z'/%3E%3Cpath d='M6 1h5v1h2v1h1v1h1v2h1v5h-1v2h-1v1h-1v1h-2v1H6v-1H4v-1H3v-1H2v-2H1V6h1V4h1V3h1V2h2z' fill='%23ff0'/%3E%3Cpath d='M4 5h1v1H4zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM6 7h1v1H6zM10 5h1v1h-1zM12 5h1v1h-1zM11 6h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM6 11h5v1H6zM5 12h1v1H5zM11 12h1v1h-1z'/%3E%3C/svg%3E") }
 .smiley[data-mood=won]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h5v1h2v1h1v1h1v1h1v2h1v5h-1v2h-1v1h-1v1h-1v1h-2v1H6v-1H4v-1H3v-1H2v-1H1v-2H0V6h1V4h1V3h1V2h1V1h2z'/%3E%3Cpath d='M6 1h5v1h2v1h1v1h1v2h1v5h-1v2h-1v1h-1v1h-2v1H6v-1H4v-1H3v-1H2v-2H1V6h1V4h1V3h1V2h2z' fill='%23ff0'/%3E%3Cpath d='M2 5h13v1h-2v2h-1v1h-2V8H9V6H8v2H7v1H5V8H4V6H2zM5 11h1v1H5zM11 11h1v1h-1zM6 12h5v1H6z'/%3E%3C/svg%3E") }
 .plot { padding: 3px; overflow: auto; max-width: calc(100vw - 24px); max-height: 62dvh; box-shadow: var(--down) }
-.field { display: grid; grid-auto-rows: 16px; touch-action: pan-x pan-y }
-.field button { position: relative; width: 16px; height: 16px; min-height: 0; display: grid; place-items: center; padding: 0; border: 0; background: var(--card); box-shadow: inset -1px -1px 0 var(--lo), inset 1px 1px 0 var(--hi), inset -2px -2px 0 var(--lo), inset 2px 2px 0 var(--hi); text-shadow: 1px 0 0 currentColor; letter-spacing: 0; -webkit-touch-callout: none }
+.field { --cell: 16px; display: grid; grid-auto-rows: var(--cell); touch-action: pan-x pan-y }
+.field button { position: relative; width: var(--cell); height: var(--cell); min-height: 0; display: grid; place-items: center; padding: 0; border: 0; background: var(--card); box-shadow: inset -1px -1px 0 var(--lo), inset 1px 1px 0 var(--hi), inset -2px -2px 0 var(--lo), inset 2px 2px 0 var(--hi); text-shadow: 1px 0 0 currentColor; letter-spacing: 0; -webkit-touch-callout: none }
 .field .o { box-shadow: inset 1px 1px 0 var(--lo); background: #c0c0c0 }
 .field .n1 { color: #0000ff } .field .n2 { color: #006000 } .field .n3 { color: #d00000 } .field .n4 { color: #000080 } .field .n5 { color: #800000 } .field .n6 { color: #005858 } .field .n7 { color: #000 } .field .n8 { color: #505050 }
 .field .flagged::before { content: ''; width: 8px; height: 10px; background: linear-gradient(#f00 0 0) 0 0 / 5px 5px no-repeat, linear-gradient(#000 0 0) 5px 0 / 1px 8px no-repeat, linear-gradient(#000 0 0) 2px 8px / 6px 2px no-repeat }
 .field .bomb::before { content: ''; width: 11px; height: 11px; background: linear-gradient(#fff 0 0) 3px 3px / 2px 2px no-repeat, linear-gradient(#000 0 0) 2px 2px / 7px 7px no-repeat, linear-gradient(#000 0 0) 5px 0 / 1px 11px no-repeat, linear-gradient(#000 0 0) 0 5px / 11px 1px no-repeat }
 .field .hit { background: #f00 }
 .field .wrong::after { content: ''; position: absolute; inset: 2px; background: linear-gradient(45deg, transparent 45%, #f00 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, #f00 45% 55%, transparent 55%) }
+.flags { display: none }
+@media (pointer: coarse) {
+  .field { --cell: 30PX }
+  .field button { font-size: 20PX }
+  .flags { display: flex; width: 100%; margin-top: 5px }
+  .flags[aria-pressed=true] { box-shadow: var(--down); background: var(--dither) }
+}
 .win.amp { width: 236px }
 .amp > .in { display: grid; gap: 5px }
 .lcd { padding: 5px 6px; background: #000; color: #2e2; box-shadow: var(--field) }

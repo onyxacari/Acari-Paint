@@ -8,6 +8,7 @@ import { api, server, unreachable } from './link.ts'
 import { desktop, win } from './desk.ts'
 import { tips } from './tip.ts'
 import { clicks } from './feel.ts'
+import { pressAndHold } from './press.ts'
 import { about, empty, screen, start, wait } from './menu.ts'
 import { studio } from './art/studio.ts'
 import './art/art.css'
@@ -79,6 +80,7 @@ void paper.load()
 wakePet()
 minding()
 clicks()
+pressAndHold()
 tips()
 start()
 show()

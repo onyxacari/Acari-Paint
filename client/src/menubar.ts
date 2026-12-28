@@ -37,6 +37,7 @@ export function dropMenu(at: HTMLElement | { x: number; y: number }, items: Item
       fold()
       sub = { row, box: document.body.appendChild(h('div', { class: 'drop' }, build(items, row.textContent ?? '', true))) }
       const a = row.getBoundingClientRect(), b = sub.box.getBoundingClientRect(), right = a.right - 3 + b.width < innerWidth
+      sub.box.style.maxHeight = `${innerHeight - 4}px`
       sub.box.style.left = `${Math.max(2, right ? a.right - 3 : a.left + 3 - b.width)}px`
       sub.box.style.top = `${Math.max(2, Math.min(a.top - 3, innerHeight - b.height - 2))}px`
       row.setAttribute('aria-expanded', 'true')
@@ -47,7 +48,7 @@ export function dropMenu(at: HTMLElement | { x: number; y: number }, items: Item
   const box = document.body.appendChild(h('div', { class: 'drop' }, banner && h('b', { class: 'side', 'aria-hidden': 'true' }, banner), list))
   const a = from ? from.getBoundingClientRect() : new DOMRect((at as { x: number }).x, (at as { y: number }).y, 0, 0), b = box.getBoundingClientRect()
   box.style.left = `${Math.max(2, Math.min(a.x, innerWidth - b.width - 2))}px`
-  if (a.bottom + b.height > innerHeight && a.y > innerHeight / 2) box.style.bottom = `${innerHeight - a.y}px`
+  if (a.bottom + b.height > innerHeight && a.y > innerHeight / 2) { box.style.bottom = `${innerHeight - a.y}px`; box.style.maxHeight = `${a.y - 4}px` }
   else { box.style.top = `${a.bottom}px`; box.style.maxHeight = `${innerHeight - a.bottom - 4}px` }
   // A long menu scrolls, and its scroll bar needs room of its own.
   if (box.scrollHeight > box.clientHeight + 1) box.style.width = `${b.width + box.offsetWidth - box.clientWidth}px`

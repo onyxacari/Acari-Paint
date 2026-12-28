@@ -28,7 +28,7 @@ export function minesweeper() {
       m = new Mines(w, H, n)
       spent = 0
       cells = [...m.mine.keys()].map(i => h('button', { type: 'button', tabindex: i ? '-1' : '0', 'data-i': i }))
-      field.style.gridTemplateColumns = `repeat(${w}, 16px)`
+      field.style.gridTemplateColumns = `repeat(${w}, var(--cell))`
       field.style.setProperty('--w', String(w))
       fill(field, cells)
       time.textContent = led(0)
@@ -57,8 +57,9 @@ export function minesweeper() {
     }
     const at = (e: Event) => { const b = (e.target as Element).closest<HTMLElement>('[data-i]'); return b ? Number(b.dataset.i) : -1 }
     const flag = (i: number) => { if (i < 0 || m.over) return; m.mark(i); cue('tap'); paint() }
-    let hold = 0, held = false
-    field.addEventListener('click', e => { const i = at(e); if (held) { held = false; return } if (i >= 0) { const was = m.state; m.open(i); after(was) } })
+    let hold = 0, held = false, flagging = false
+    const flags: HTMLButtonElement = h('button', { type: 'button', class: 'btn flags', 'aria-pressed': 'false', onclick: () => { flagging = !flagging; flags.setAttribute('aria-pressed', String(flagging)) } }, 'Tap to Flag')
+    field.addEventListener('click', e => { const i = at(e); if (held) { held = false; return } if (flagging) return flag(i); if (i >= 0) { const was = m.state; m.open(i); after(was) } })
     field.addEventListener('contextmenu', e => { e.preventDefault(); if ((e as PointerEvent).pointerType !== 'touch') flag(at(e)) })
     // On a touch screen, holding a square flags it.
     field.addEventListener('pointerdown', e => { held = false; clearTimeout(hold); if (e.pointerType === 'mouse') { if (!e.button) face.dataset.mood = m.over ? m.state : 'wow'; return } const i = at(e); hold = window.setTimeout(() => { held = true; flag(i) }, 320) })
@@ -70,7 +71,7 @@ export function minesweeper() {
     })
     const w: HTMLElement = win({ title: 'Minesweeper', cls: 'mines', pic: 'mine', close: () => { clearInterval(tick); closeMini('mines') },
       menu: menuButton('Game', () => [{ name: 'New', run: deal }, null, ...(Object.keys(LEVELS) as Level[]).map(l => ({ name: best(l) ? `${l}, best ${best(l)}s` : l, on: l === level, run: () => { level = l; store.set('mines', l); deal(); refit(w) } }))]) },
-      h('div', { class: 'scores' }, left, face, time), h('div', { class: 'plot' }, field))
+      h('div', { class: 'scores' }, left, face, time), h('div', { class: 'plot' }, field), flags)
     deal()
     return w
   })
