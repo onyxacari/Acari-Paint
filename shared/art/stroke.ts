@@ -6,7 +6,7 @@ import { type Box, type Doc, type Layer, type RGB, T, type Tile, blank, joined, 
 
 // ---- Textures, made once from numbers that never change
 const G = 256
-function rng(seed: number) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 } }
+function rng(seed: number) { let s = seed | 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296 } }
 /** Smooth noise that repeats at its edges. */
 function noise(cells: number, seed: number) {
   const r = rng(seed), g = Float32Array.from({ length: cells * cells }, r), out = new Float32Array(G * G), step = G / cells
@@ -103,6 +103,7 @@ export interface Paint { size: number; opacity: number; rgb: RGB; erase?: boolea
 export interface Pad { wet: Float32Array; dye: Uint8ClampedArray }
 interface Pt { x: number; y: number; p: number; d: number }
 
+const reach = new Int32Array(2)
 export class Stroke {
   readonly doc: Doc
   readonly layer: Layer
@@ -113,6 +114,7 @@ export class Stroke {
   private tone: Uint8ClampedArray
   private real: boolean
   private pots = [jar(), jar()]
+  private fit = new Float64Array(10)
   private box: Box | null = null
   private fresh: Box | null = null
   private wetness: { box: Box; left: number }[] = []
@@ -217,6 +219,47 @@ export class Stroke {
     return base
   }
 
+  /**
+   * The stretch of one row a dab can reach, a little generously, as [first, last) in `reach`. A flat brush at an angle
+   * covers a thin slice of its square, so most of the square needn't be looked at.
+   */
+  private span(x0: number, x1: number, x: number, dy: number, r: number, c: number, s: number) {
+    reach[0] = x0; reach[1] = x1
+    const b = this.brush
+    if (b.pixel) return
+    const long = r + 1, thin = r * b.round + 1
+    let lo = x0 - x, hi = x1 - x
+    if (c > 1e-3 || c < -1e-3) { const m = -dy * s / c, k = Math.abs(long / c); lo = Math.max(lo, m - k); hi = Math.min(hi, m + k) }
+    if (s > 1e-3 || s < -1e-3) { const m = dy * c / s, k = Math.abs(thin / s); lo = Math.max(lo, m - k); hi = Math.min(hi, m + k) }
+    reach[0] = Math.max(x0, Math.floor(x + lo) - 2); reach[1] = Math.min(x1, Math.ceil(x + hi) + 2)
+  }
+  /** Readies `oval` for a dab of this radius. False when the tip isn't a plain oval. */
+  private fitOval(r: number) {
+    const b = this.brush
+    if (b.pixel || (b.tip !== 'round' && b.tip !== 'bristle')) return false
+    const f = this.fit, rr = r * b.round
+    f[0] = 1 + 1 / r; f[1] = 1 + 1 / rr; f[2] = rr; f[3] = Math.max(1, r * (1 - b.hard)); f[4] = Math.max(1, rr * (1 - b.hard)); f[5] = 1 + 0.5 / r; f[6] = 1 + 0.5 / rr
+    f[7] = b.round < 1 ? 1 : 0; f[8] = b.tip === 'round' ? 0 : b.follow ? 1 : 2; f[9] = b.round < 0.99 ? 1 : 0.5
+    return true
+  }
+  /** The same sums as `cover`, for the round and bristle tips nearly every brush uses. Several times quicker. */
+  private oval(dx: number, dyc: number, dys: number, r: number, c: number, s: number, p: number): number {
+    const f = this.fit, rr = f[2], u = (dx * c + dys) / r, v = (dyc - dx * s) / rr
+    if (u > f[0] || u < -f[0] || v > f[1] || v < -f[1]) return 0
+    const d = Math.sqrt(u * u + v * v), across = f[7] === 1 && (v < 0 ? -v : v) > (u < 0 ? -u : u), small = across ? rr : r, rim = across ? f[4] : f[3]
+    if (d > (across ? f[6] : f[5])) return 0
+    let a = ((1 - d) * small + 0.5) / rim
+    if (a >= 1) a = 1
+    else if (a <= 0) return 0
+    else if (rim > 1.5) a = a * a * (3 - 2 * a)
+    if (small < 0.5) a *= small * 2
+    if (f[8]) {
+      const h = (bristlesAt(f[8] === 1 ? (u + 1) * 55 : (v * f[9] + 1) * 55) - 0.22 + p * 0.25) * 3.2
+      if (h <= 0) return 0
+      if (h < 1) a *= h
+    }
+    return a
+  }
   /** How much of a dab covers one pixel. */
   private cover(dx: number, dy: number, r: number, c: number, s: number, ox: number, oy: number, p: number): number {
     const b = this.brush, u = (dx * c + dy * s) / r, v = (dy * c - dx * s) / (r * b.round), far = 1 + 1 / r, thin = 1 + 1 / (r * b.round)
@@ -327,25 +370,30 @@ export class Stroke {
       held.rgb = blendPaint(held.rgb, this.o.rgb, (1 - b.mix) * 0.12)
       const [cr, cg, cb] = held.rgb, streak = b.jLight * 255 * 6, tex = b.grain === 'none' || b.grain === 'dither' ? null : weave(b), flow = b.flow * p * this.o.opacity, [under, load] = this.pots, real = this.real
       if (real) squeeze(load, cr, cg, cb)
+      const oval = this.fitOval(r), alpha = L.alpha
       for (let ty = y0 / T | 0; ty * T < y1; ty++) for (let tx = x0 / T | 0; tx * T < x1; tx++) {
         const t = this.open(keyOf(tx, ty)), X0 = tx * T, Y0 = ty * T
-        for (let Y = Math.max(y0, Y0); Y < Math.min(y1, Y0 + T); Y++) for (let X = Math.max(x0, X0); X < Math.min(x1, X0 + T); X++) {
-          const dx = X + 0.5 - x, dy = Y + 0.5 - y
-          let a = this.cover(dx, dy, r, c, s, 0, 0, p)
-          if (a <= 0) continue
-          if (tex) a = Math.max(0, Math.min(1, (a - tex[(Y & 255) * 256 + (X & 255)] * b.depth * 0.9) / (1 - b.depth * 0.78)))
-          a *= flow
-          if (sel) a *= sel[Y * w + X] / 255
-          const i = ((Y - Y0) * T + X - X0) * 4, oa = t[i + 3] / 255
-          if (L.alpha) { if (!oa) continue } else if (a < 0.004) continue
-          const hair = (bristlesAt(((dx * c + dy * s) / r + 1) * 55) - 0.5) * streak, na = L.alpha ? oa : a + oa * (1 - a), k = L.alpha ? a : a / na, d = noisy() - 0.5
-          const gap = (cr > t[i] ? cr - t[i] : t[i] - cr) + (cg > t[i + 1] ? cg - t[i + 1] : t[i + 1] - cg) + (cb > t[i + 2] ? cb - t[i + 2] : t[i + 2] - cb)
-          if (real && oa && k < 0.98 && gap > 12) {
-            stir(squeeze(under, t[i], t[i + 1], t[i + 2]), load, k)
-            const lift = hair * k + d
-            t[i] = stirred[0] + lift; t[i + 1] = stirred[1] + lift; t[i + 2] = stirred[2] + lift
-          } else { t[i] = t[i] + (cr + hair - t[i]) * k + d; t[i + 1] = t[i + 1] + (cg + hair - t[i + 1]) * k + d; t[i + 2] = t[i + 2] + (cb + hair - t[i + 2]) * k + d }
-          if (!L.alpha) t[i + 3] = na * 255 + (na < 0.99 ? d : 0)
+        for (let Y = Math.max(y0, Y0), Ye = Math.min(y1, Y0 + T); Y < Ye; Y++) {
+          const dy = Y + 0.5 - y, dys = dy * s, dyc = dy * c
+          this.span(Math.max(x0, X0), Math.min(x1, X0 + T), x, dy, r, c, s)
+          for (let X = reach[0], Xe = reach[1]; X < Xe; X++) {
+            const dx = X + 0.5 - x
+            let a = oval ? this.oval(dx, dyc, dys, r, c, s, p) : this.cover(dx, dy, r, c, s, 0, 0, p)
+            if (a <= 0) continue
+            if (tex) a = Math.max(0, Math.min(1, (a - tex[(Y & 255) * 256 + (X & 255)] * b.depth * 0.9) / (1 - b.depth * 0.78)))
+            a *= flow
+            if (sel) a *= sel[Y * w + X] / 255
+            const i = ((Y - Y0) * T + X - X0) * 4, oa = t[i + 3] / 255
+            if (alpha) { if (!oa) continue } else if (a < 0.004) continue
+            const hair = (bristlesAt(((dx * c + dys) / r + 1) * 55) - 0.5) * streak, na = alpha ? oa : a + oa * (1 - a), k = alpha ? a : a / na, d = noisy() - 0.5
+            const ur = t[i], ug = t[i + 1], ub = t[i + 2], gap = (cr > ur ? cr - ur : ur - cr) + (cg > ug ? cg - ug : ug - cg) + (cb > ub ? cb - ub : ub - cb)
+            if (real && oa && k < 0.98 && gap > 12) {
+              stir(squeeze(under, ur, ug, ub), load, k)
+              const lift = hair * k + d
+              t[i] = stirred[0] + lift; t[i + 1] = stirred[1] + lift; t[i + 2] = stirred[2] + lift
+            } else { t[i] = ur + (cr + hair - ur) * k + d; t[i + 1] = ug + (cg + hair - ug) * k + d; t[i + 2] = ub + (cb + hair - ub) * k + d }
+            if (!alpha) t[i + 3] = na * 255 + (na < 0.99 ? d : 0)
+          }
         }
       }
       return
@@ -370,22 +418,30 @@ export class Stroke {
     if (b.kind === 'smudge') {
       const N = Math.ceil(this.o.size) + 6, half = N >> 1, cx = Math.floor(x), cy = Math.floor(y), first = !held.patch
       if (!held.patch) { held.patch = new Float32Array(N * N * 4); held.n = N }
-      const patch = held.patch, [under, load] = this.pots, real = this.real
-      for (let Y = y0, j = 0; Y < y1; Y++) for (let X = x0; X < x1; X++, j += 4) {
-        const u = X - cx + half, v = Y - cy + half
-        if (u < 0 || v < 0 || u >= N || v >= N) continue
-        const q = (v * N + u) * 4
-        if (first) { for (let z = 0; z < 4; z++) patch[q + z] = src[j + z]; continue }
-        let a = this.cover(X + 0.5 - x, Y + 0.5 - y, r, c, s, 0, 0, p) * b.flow * p * this.o.opacity
-        if (sel) a *= sel[Y * w + X] / 255
-        const sa = src[j + 3], pa = patch[q + 3], na = sa + (pa - sa) * a
-        let nr = src[j] + (patch[q] - src[j]) * a, ng = src[j + 1] + (patch[q + 1] - src[j + 1]) * a, nb = src[j + 2] + (patch[q + 2] - src[j + 2]) * a
-        if (real && a > 0.02 && a < 0.98 && sa > 0.02 && pa > 0.02) {
-          const r0 = src[j] / sa, g0 = src[j + 1] / sa, b0 = src[j + 2] / sa, r1 = patch[q] / pa, g1 = patch[q + 1] / pa, b1 = patch[q + 2] / pa, dr = r1 - r0, dg = g1 - g0, db = b1 - b0
-          if (dr * dr + dg * dg + db * db > 120) { stir(squeeze(under, r0, g0, b0), squeeze(load, r1, g1, b1), pa * a / na); nr = stirred[0] * na; ng = stirred[1] * na; nb = stirred[2] * na }
+      const patch = held.patch, [under, load] = this.pots, real = this.real, oval = this.fitOval(r), force = this.o.opacity
+      for (let Y = y0, j = 0; Y < y1; Y++) {
+        const dy = Y + 0.5 - y, dyc = dy * c, dys = dy * s
+        this.span(x0, x1, x, dy, r, c, s)
+        const from = reach[0], to = reach[1]
+        for (let X = x0; X < x1; X++, j += 4) {
+          const u = X - cx + half, v = Y - cy + half
+          if (u < 0 || v < 0 || u >= N || v >= N) continue
+          const q = (v * N + u) * 4
+          if (first) { for (let z = 0; z < 4; z++) patch[q + z] = src[j + z]; continue }
+          // Outside the dab the brush just takes on what's there.
+          if (X < from || X >= to) { patch[q] = src[j]; patch[q + 1] = src[j + 1]; patch[q + 2] = src[j + 2]; patch[q + 3] = src[j + 3]; continue }
+          let a = (oval ? this.oval(X + 0.5 - x, dyc, dys, r, c, s, p) : this.cover(X + 0.5 - x, dy, r, c, s, 0, 0, p)) * b.flow * p * force
+          if (sel) a *= sel[Y * w + X] / 255
+          const s0 = src[j], s1 = src[j + 1], s2 = src[j + 2], p0 = patch[q], p1 = patch[q + 1], p2 = patch[q + 2]
+          const sa = src[j + 3], pa = patch[q + 3], na = sa + (pa - sa) * a
+          let nr = s0 + (p0 - s0) * a, ng = s1 + (p1 - s1) * a, nb = s2 + (p2 - s2) * a
+          if (real && a > 0.02 && a < 0.98 && sa > 0.02 && pa > 0.02) {
+            const r0 = s0 / sa, g0 = s1 / sa, b0 = s2 / sa, r1 = p0 / pa, g1 = p1 / pa, b1 = p2 / pa, dr = r1 - r0, dg = g1 - g0, db = b1 - b0
+            if (dr * dr + dg * dg + db * db > 120) { stir(squeeze(under, r0, g0, b0), squeeze(load, r1, g1, b1), pa * a / na); nr = stirred[0] * na; ng = stirred[1] * na; nb = stirred[2] * na }
+          }
+          if (a > 0.003) put(X, Y, nr, ng, nb, na)
+          patch[q] = nr; patch[q + 1] = ng; patch[q + 2] = nb; patch[q + 3] = na
         }
-        if (a > 0.003) put(X, Y, nr, ng, nb, na)
-        patch[q] = nr; patch[q + 1] = ng; patch[q + 2] = nb; patch[q + 3] = na
       }
       return
     }
@@ -571,5 +627,5 @@ export class Stroke {
     this.fresh = joined(this.fresh, b)
   }
 }
-const bristlesAt = (t: number) => { const i = Math.floor(t), f = t - i; return bristles[i & 255] * (1 - f) + bristles[(i + 1) & 255] * f }
+const bristlesAt = (t: number) => { const i = t >= 0 ? t | 0 : Math.floor(t), f = t - i; return bristles[i & 255] * (1 - f) + bristles[(i + 1) & 255] * f }
 const empty = (t: Tile) => { for (let i = 3; i < t.length; i += 4) if (t[i]) return false; return true }

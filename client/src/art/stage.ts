@@ -31,6 +31,8 @@ export class Stage {
   private img = new ImageData(blank(), T, T)
   private raf = 0
   private moved = true
+  /** The part of the picture that changed since the screen last caught up. */
+  private stale: { x0: number; y0: number; x1: number; y1: number } | null = null
   private fingers = new Map<number, { x: number; y: number }>()
   private active = -1
   private pinch: { d: number; a: number; x: number; y: number; cam: Stage['cam'] } | null = null
@@ -213,25 +215,41 @@ export class Stage {
   settle() {
     const d = this.doc
     if (!d.dirty.size) return false
-    for (const [k, b] of d.dirty) { d.mix(k, this.img.data, b); this.sc.putImageData(this.img, (k & 255) * T, (k >> 8) * T, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0) }
+    for (const [k, b] of d.dirty) {
+      const X = (k & 255) * T, Y = (k >> 8) * T, s = this.stale
+      d.mix(k, this.img.data, b)
+      this.sc.putImageData(this.img, X, Y, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0)
+      // Saving calls this too, and the screen still has to catch up afterwards.
+      this.stale = s ? { x0: Math.min(s.x0, X + b.x0), y0: Math.min(s.y0, Y + b.y0), x1: Math.max(s.x1, X + b.x1), y1: Math.max(s.y1, Y + b.y1) } : { x0: X + b.x0, y0: Y + b.y0, x1: X + b.x1, y1: Y + b.y1 }
+    }
     d.dirty.clear()
-    // Saving calls this too, and the screen still has to catch up afterwards.
-    this.moved = true
     return true
   }
   private paint() {
     this.glide()
     this.hands.frame()
-    const fresh = this.settle(), c = this.view.getContext('2d')!, { w, h: H } = this.doc
-    if (fresh || this.moved) {
-      this.moved = false
+    this.settle()
+    const c = this.view.getContext('2d')!, { w, h: H } = this.doc, s = this.stale
+    if (s || this.moved) {
+      c.save()
       c.setTransform(1, 0, 0, 1, 0, 0)
+      if (!this.moved) {
+        // Only the paint changed, so only that part is drawn again. Whole screen pixels, or the edge would show.
+        const l = [this.toView(s!.x0, s!.y0), this.toView(s!.x1, s!.y0), this.toView(s!.x0, s!.y1), this.toView(s!.x1, s!.y1)], X = l.map(p => p.x), Y = l.map(p => p.y), pad = 2 + Math.ceil(this.cam.z)
+        const x = Math.floor(Math.min(...X)) - pad, y = Math.floor(Math.min(...Y)) - pad
+        c.beginPath()
+        c.rect(x, y, Math.ceil(Math.max(...X)) + pad - x, Math.ceil(Math.max(...Y)) + pad - y)
+        c.clip()
+      }
+      this.moved = false
+      this.stale = null
       c.clearRect(0, 0, this.view.width, this.view.height)
       this.aim(c)
       if (!this.doc.paperOn) { c.fillStyle = check(c, this.cam.z); c.fillRect(0, 0, w, H) }
       c.imageSmoothingEnabled = this.cam.z < 3
       c.imageSmoothingQuality = 'medium'
       c.drawImage(this.sheet, 0, 0)
+      c.restore()
     }
     const o = this.top.getContext('2d')!
     o.setTransform(1, 0, 0, 1, 0, 0)
